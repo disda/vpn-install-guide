@@ -28,6 +28,12 @@
       "id": "d8fe4589bb484a3fb0d4e4c3668e5578",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "DOWNLOADS",
+      "bucket_name": "vpn-guide-downloads",
+    },
+  ],
   "d1_databases": [
     {
       "binding": "TEXT_SHARE_DB",
