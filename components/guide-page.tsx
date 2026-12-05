@@ -188,7 +188,7 @@ export function GuidePage({
                 className={`client-icon ${platform === "ios" ? "rocket" : ""}`}
                 aria-hidden="true"
               >
-                {platform === "ios" ? <Rocket size={24} /> : platform === "android" ? "C" : "F"}
+                {platform === "ios" ? <Rocket size={24} /> : "F"}
               </div>
               <div>
                 <div className="client-title">

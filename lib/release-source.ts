@@ -2,8 +2,48 @@ import { getGuide, type Architecture, type Platform } from "./catalog";
 
 export const repositories = {
   flclash: "chen08209/FlClash",
-  clash: "MetaCubeX/ClashMetaForAndroid",
 } as const;
+
+// GLaDOS 的 FlClash 下载站（download.only-my-railgun.com）：与 GitHub 官方
+// 发布完全相同的安装包（逐包核对过 sha256），国内可直连，是本站的首选下载源。
+export const downloadStationBase = "https://download.only-my-railgun.com/FlClash";
+
+export function stationUrlFor(tag: string, fileName: string): string | null {
+  if (
+    !/^v\d+\.\d+\.\d+$/.test(tag) ||
+    !/^FlClash-[A-Za-z0-9._-]+\.(?:dmg|exe|apk)$/.test(fileName)
+  )
+    return null;
+  return `${downloadStationBase}/${tag}/${fileName}`;
+}
+
+export function isStationAsset(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname === "download.only-my-railgun.com" &&
+      /^\/FlClash\/v\d+\.\d+\.\d+\/FlClash-[A-Za-z0-9._-]+\.(?:dmg|exe|apk)$/.test(
+        parsed.pathname,
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+// 下载站是否已有这个包（新版刚发布、下载站还没同步时返回 false，走备用源）。
+export async function stationAvailable(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, {
+      method: "HEAD",
+      signal: AbortSignal.timeout(5000),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
 export type Client = keyof typeof repositories;
 export type Release = {
   tag_name: string;
@@ -22,16 +62,16 @@ export const appStoreUrl =
   "https://apps.apple.com/us/app/shadowrocket/id932747118";
 
 function snapshot(client: Client): Release {
-  const version = client === "flclash" ? "0.9.3" : "2.11.36";
-  const names =
-    client === "flclash"
-      ? [
-          "windows-amd64-setup.exe",
-          "windows-arm64-setup.exe",
-          "macos-arm64.dmg",
-          "macos-amd64.dmg",
-        ].map((suffix) => `FlClash-${version}-${suffix}`)
-      : [`cmfa-${version}-meta-universal-release.apk`];
+  const version = "0.9.3";
+  const names = [
+    "windows-amd64-setup.exe",
+    "windows-arm64-setup.exe",
+    "macos-arm64.dmg",
+    "macos-amd64.dmg",
+    "android-arm64-v8a.apk",
+    "android-armeabi-v7a.apk",
+    "android-x86_64.apk",
+  ].map((suffix) => `FlClash-${version}-${suffix}`);
   return {
     tag_name: `v${version}`,
     draft: false,
@@ -96,7 +136,7 @@ export async function loadRelease(
 }
 
 export function clientFor(platform: Exclude<Platform, "ios">): Client {
-  return platform === "android" ? "clash" : "flclash";
+  return "flclash";
 }
 
 export function resolveAsset(
@@ -106,13 +146,32 @@ export function resolveAsset(
 ): string | null {
   if (!getGuide(platform).architectures.some((option) => option.value === arch))
     return null;
-  const pattern =
+  // Android 同一架构有长短两种文件名（GitHub 列 -v8a / -armeabi-v7a，
+  // 下载站 manifest 列短名），按优先顺序逐个找，先找长的再找短的。
+  const patterns: RegExp[] =
     platform === "windows"
-      ? new RegExp(`^FlClash-.+-windows-${arch}-setup\\.exe$`, "i")
+      ? [new RegExp(`^FlClash-.+-windows-${arch}-setup\\.exe$`, "i")]
       : platform === "macos"
-        ? new RegExp(`^FlClash-.+-macos-${arch}\\.dmg$`, "i")
-        : /^cmfa-.+-meta-universal-release\.apk$/i;
-  const asset = result.release.assets.find((item) => pattern.test(item.name));
+        ? [new RegExp(`^FlClash-.+-macos-${arch}\\.dmg$`, "i")]
+        : arch === "arm64"
+          ? [
+              /^FlClash-.+-android-arm64-v8a\.apk$/i,
+              /^FlClash-.+-android-arm64\.apk$/i,
+            ]
+          : arch === "armv7"
+            ? [
+                /^FlClash-.+-android-armeabi-v7a\.apk$/i,
+                /^FlClash-.+-android-armv7\.apk$/i,
+              ]
+            : [
+                /^FlClash-.+-android-amd64\.apk$/i,
+                /^FlClash-.+-android-x86_64\.apk$/i,
+              ];
+  const asset = patterns
+    .map((pattern) =>
+      result.release.assets.find((item) => pattern.test(item.name)),
+    )
+    .find((item) => item);
   return asset &&
     isOfficialAsset(asset.browser_download_url, clientFor(platform))
     ? asset.browser_download_url

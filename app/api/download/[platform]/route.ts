@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getGuide, isPlatform } from "@/lib/catalog";
-import { appStoreUrl, clientFor, resolveAsset } from "@/lib/release-source";
+import {
+  appStoreUrl,
+  clientFor,
+  resolveAsset,
+  stationAvailable,
+  stationUrlFor,
+} from "@/lib/release-source";
 import { getRelease } from "@/lib/releases";
 import { fileNameForTag, fileNameFromAssetUrl, mirrorPathFor } from "@/lib/mirror";
 import { mirrorMarker, mirroredKey } from "@/lib/mirror-store";
@@ -23,6 +29,15 @@ export async function GET(
     return NextResponse.redirect(appStoreUrl, { status: 307, headers });
   const release = await getRelease(clientFor(platform));
   const url = resolveAsset(platform, option.value, release);
+  // 首选 GLaDOS 下载站（与官方包逐包核对过哈希）：站上有这个包就直接跳
+  // 过去；站上没有（新版刚发布还没同步）再走本站 R2 镜像，最后回退 GitHub。
+  if (url) {
+    const stationFile = new URL(url).pathname.split("/").pop() ?? "";
+    const station = stationUrlFor(release.release.tag_name, stationFile);
+    if (station && (await stationAvailable(station))) {
+      return NextResponse.redirect(station, { status: 307, headers });
+    }
+  }
   // FlClash 已镜像到本站 R2 的版本优先走本站 CDN，镜像缺失时回退官方地址。
   if (url && platform !== "android") {
     const fileName = fileNameFromAssetUrl(url);

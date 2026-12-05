@@ -1,6 +1,6 @@
 export const platformIds = ["windows", "macos", "ios", "android"] as const;
 export type Platform = (typeof platformIds)[number];
-export type Architecture = "amd64" | "arm64" | "universal";
+export type Architecture = "amd64" | "arm64" | "armv7" | "universal";
 export type Step = { title: string; description: string };
 export type Guide = {
   id: Platform;
@@ -110,17 +110,21 @@ export const guides: Guide[] = [
   {
     id: "android",
     label: "Android",
-    client: "Clash",
-    subtitle: "Clash Meta for Android · 一个客户端就够了",
+    client: "FlClash",
+    subtitle: "FlClash 安卓版 · 一个客户端就够了",
     format: ".apk 安装包",
-    architectures: [{ value: "universal", label: "通用版 · Universal" }],
+    architectures: [
+      { value: "arm64", label: "ARM64 · 绝大多数手机" },
+      { value: "armv7", label: "ARMv7 · 老款手机" },
+      { value: "amd64", label: "x86_64 · 模拟器 / 平板" },
+    ],
     architectureHint:
-      "使用通用 APK，无需判断手机芯片型号。安装时只为本次使用的浏览器或文件管理器允许安装应用。",
+      "绝大多数安卓手机是 ARM64，直接选第一项即可。老款手机或 x86 平板、模拟器再按芯片选。",
     steps: [
       {
-        title: "下载并安装 Clash",
+        title: "下载并安装 FlClash",
         description:
-          "下载 Clash Meta for Android 通用 APK，按 Android 的提示完成安装。安装后可关闭本次开启的安装权限。",
+          "按手机芯片下载 FlClash 安卓版 APK，按 Android 的提示完成安装。安装后可关闭本次开启的安装权限。",
       },
       {
         title: "新建订阅配置",
@@ -138,7 +142,7 @@ export const guides: Guide[] = [
           "进入「代理」选择可用节点，打开浏览器测试。若后台连接经常中断，可在系统电池设置中允许应用在后台运行。",
       },
     ],
-    note: "这里的 Clash 使用 Clash Meta for Android 客户端。Android 同时通常只能运行一个 VPN 连接，启动前请先关闭其他正在连接的 VPN 应用。",
+    note: "这里使用 FlClash 安卓版，与 Windows / macOS 是同一个客户端。Android 同时通常只能运行一个 VPN 连接，启动前请先关闭其他正在连接的 VPN 应用。",
   },
 ];
 
