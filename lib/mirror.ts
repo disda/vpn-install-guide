@@ -2,7 +2,7 @@
 // 只镜像校验过哈希的官方包；这里的纯函数负责键名与 Range 解析，便于单测。
 
 const TAG_PATTERN = /^v\d+\.\d+\.\d+$/;
-const FILE_PATTERN = /^FlClash-[A-Za-z0-9._-]+\.(?:dmg|exe)$/;
+const FILE_PATTERN = /^FlClash-[A-Za-z0-9._-]+\.(?:dmg|exe|apk)$/;
 
 export function mirrorKeyFor(tag: string, fileName: string): string | null {
   if (!TAG_PATTERN.test(tag) || !FILE_PATTERN.test(fileName)) return null;
@@ -55,4 +55,22 @@ export function fileNameForTag(fileName: string, tag: string): string | null {
   if (!TAG_PATTERN.test(tag)) return null;
   const match = /^FlClash-\d+\.\d+\.\d+-(.+)$/.exec(fileName);
   return match ? `FlClash-${tag.slice(1)}-${match[1]}` : null;
+}
+
+// Android 同一架构有长短两种文件名（arm64-v8a/arm64、armeabi-v7a/armv7、
+// amd64/x86_64），不同版本用的命名可能不同；同版本内互为别名。
+const ANDROID_ALIASES: [RegExp, string][] = [
+  [/-android-arm64-v8a\.apk$/, "-android-arm64.apk"],
+  [/-android-arm64\.apk$/, "-android-arm64-v8a.apk"],
+  [/-android-armeabi-v7a\.apk$/, "-android-armv7.apk"],
+  [/-android-armv7\.apk$/, "-android-armeabi-v7a.apk"],
+  [/-android-amd64\.apk$/, "-android-x86_64.apk"],
+  [/-android-x86_64\.apk$/, "-android-amd64.apk"],
+];
+
+export function alternateAndroidName(fileName: string): string | null {
+  for (const [pattern, replacement] of ANDROID_ALIASES) {
+    if (pattern.test(fileName)) return fileName.replace(pattern, replacement);
+  }
+  return null;
 }

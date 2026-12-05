@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  alternateAndroidName,
   fileNameFromAssetUrl,
   mirrorKeyFor,
   mirrorPathFor,
@@ -51,4 +52,29 @@ test("文件名换版本：供 API 回退时改用镜像版本出包", async () 
   );
   assert.equal(fileNameForTag("FlClash-0.9.3-macos-arm64.dmg", "0.9.4"), null);
   assert.equal(fileNameForTag("other.dmg", "v0.9.4"), null);
+});
+
+test("镜像键接受 APK", () => {
+  assert.equal(
+    mirrorKeyFor("v0.9.4", "FlClash-0.9.4-android-arm64-v8a.apk"),
+    "flclash/v0.9.4/FlClash-0.9.4-android-arm64-v8a.apk",
+  );
+  assert.equal(
+    fileNameFromAssetUrl(
+      "https://github.com/chen08209/FlClash/releases/download/v0.9.4/FlClash-0.9.4-android-arm64-v8a.apk",
+    ),
+    "FlClash-0.9.4-android-arm64-v8a.apk",
+  );
+});
+
+test("Android 长短名互为别名", () => {
+  assert.equal(
+    alternateAndroidName("FlClash-0.9.4-android-arm64.apk"),
+    "FlClash-0.9.4-android-arm64-v8a.apk",
+  );
+  assert.equal(
+    alternateAndroidName("FlClash-0.9.5-android-armv7.apk"),
+    "FlClash-0.9.5-android-armeabi-v7a.apk",
+  );
+  assert.equal(alternateAndroidName("FlClash-0.9.4-macos-arm64.dmg"), null);
 });

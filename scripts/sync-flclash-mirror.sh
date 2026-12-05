@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 把 FlClash 最新官方版本镜像到本站 R2（vpn-guide-downloads）。
 # 幂等：R2 里的 flclash/latest.json 标记与 GitHub 最新版一致时直接退出；
-# 不一致时下载四个官方包（Win/macOS × 双架构），逐个核对 GitHub API 给的
+# 不一致时下载七个官方包（Win/macOS × 双架构 + Android 三架构），逐个核对 GitHub API 给的
 # sha256 摘要，全部对上才上传，最后更新标记。下载接口在镜像缺失时自动
 # 回退 GitHub，所以同步失败不会影响用户下载。
 set -euo pipefail
@@ -38,34 +38,51 @@ WR="npx wrangler"
 # 2) 取 GitHub 最新版与 R2 现有标记
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-curl -s -H 'Accept: application/vnd.github+json' -H 'User-Agent: vpn-install-guide-mirror' \
+curl -sL -H 'Accept: application/vnd.github+json' -H 'User-Agent: vpn-install-guide-mirror' \
   https://api.github.com/repos/chen08209/FlClash/releases/latest -o "$TMP/release.json"
 TAG=$(python3 -c "import json;print(json.load(open('$TMP/release.json'))['tag_name'])")
 $WR r2 object get "vpn-guide-downloads/flclash/latest.json" --remote --file "$TMP/current.json" >/dev/null 2>&1 || echo '{"tag":""}' > "$TMP/current.json"
 CURRENT=$(python3 -c "import json;print(json.load(open('$TMP/current.json')).get('tag',''))" 2>/dev/null || echo "")
-if [ "$TAG" = "$CURRENT" ]; then
-  echo "flclash mirror up to date: $TAG"
-  exit 0
-fi
-echo "mirroring FlClash $TAG (current: ${CURRENT:-none})"
+CURRENT_NAMES=$(python3 -c "import json;print(' '.join(sorted(f['name'] for f in json.load(open('$TMP/current.json')).get('files',[]))))" 2>/dev/null || echo "")
 
-# 3) 选四个包、下载、验哈希
+# 3) 选七个包（Win/macOS × 双架构 + Android 三架构）、下载、验哈希
 python3 - "$TMP" <<'PY'
 import json, re, sys
 tmp = sys.argv[1]
 d = json.load(open(f'{tmp}/release.json'))
-pats = [r'-windows-amd64-setup\.exe$', r'-windows-arm64-setup\.exe$', r'-macos-arm64\.dmg$', r'-macos-amd64\.dmg$']
+# 只取正式版（FlClash-<版本>-…），排除 FlClash-dev-<版本>-… 开发版；
+# Android 同一架构有长短两种文件名，按长名优先、短名其次取。
+slots = [
+    [r'^FlClash-\d+\.\d+\.\d+-windows-amd64-setup\.exe$'],
+    [r'^FlClash-\d+\.\d+\.\d+-windows-arm64-setup\.exe$'],
+    [r'^FlClash-\d+\.\d+\.\d+-macos-arm64\.dmg$'],
+    [r'^FlClash-\d+\.\d+\.\d+-macos-amd64\.dmg$'],
+    [r'^FlClash-\d+\.\d+\.\d+-android-arm64-v8a\.apk$', r'^FlClash-\d+\.\d+\.\d+-android-arm64\.apk$'],
+    [r'^FlClash-\d+\.\d+\.\d+-android-armeabi-v7a\.apk$', r'^FlClash-\d+\.\d+\.\d+-android-armv7\.apk$'],
+    [r'^FlClash-\d+\.\d+\.\d+-android-amd64\.apk$', r'^FlClash-\d+\.\d+\.\d+-android-x86_64\.apk$'],
+]
 picked = []
-for pat in pats:
-    hit = [a for a in d['assets'] if re.search(pat, a['name'])]
-    assert len(hit) == 1, (pat, [a['name'] for a in d['assets']])
-    a = hit[0]
-    picked.append({'name': a['name'], 'url': a['browser_download_url'], 'size': a['size'],
-                   'sha256': (a.get('digest') or '').removeprefix('sha256:')})
-    assert picked[-1]['sha256'], a['name']
+for pats in slots:
+    hit = None
+    for pat in pats:
+        found = [a for a in d['assets'] if re.search(pat, a['name'])]
+        assert len(found) <= 1, (pat, [a['name'] for a in found])
+        if found:
+            hit = found[0]
+            break
+    assert hit, pats
+    picked.append({'name': hit['name'], 'url': hit['browser_download_url'], 'size': hit['size'],
+                   'sha256': (hit.get('digest') or '').removeprefix('sha256:')})
+    assert picked[-1]['sha256'], hit['name']
 json.dump(picked, open(f'{tmp}/picked.json', 'w'))
 print('\n'.join(p['name'] for p in picked))
 PY
+PICKED_NAMES=$(python3 -c "import json;print(' '.join(sorted(p['name'] for p in json.load(open('$TMP/picked.json')))))")
+if [ "$TAG" = "$CURRENT" ] && [ "$PICKED_NAMES" = "$CURRENT_NAMES" ]; then
+  echo "flclash mirror up to date: $TAG"
+  exit 0
+fi
+echo "mirroring FlClash $TAG (current: ${CURRENT:-none})"
 python3 - "$TMP" <<'PY' > "$TMP/marker.json"
 import json, sys
 tmp = sys.argv[1]

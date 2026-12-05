@@ -241,6 +241,18 @@ export function GuidePage({
                 </span>
               </a>
             </div>
+            {platform !== "ios" && (
+              <p className="backup-link">
+                直连下载慢？试试
+                <a
+                  href={`/api/download/${platform}?arch=${architecture}&via=backup`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  备用下载（本站镜像）
+                </a>
+              </p>
+            )}
             <p className="architecture-hint">{guide.architectureHint}</p>
             <div className="source-row">
               <span

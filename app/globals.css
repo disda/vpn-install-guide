@@ -399,6 +399,16 @@ h1 > span {
   font-size: 11px;
   font-weight: 400;
 }
+.backup-link {
+  font-size: 11px;
+  color: #8a95a7;
+  margin-top: 12px;
+}
+.backup-link > a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .architecture-hint {
   font-size: 11px;
   color: #8a95a7;
@@ -766,7 +776,17 @@ footer {
     width: 100%;
     min-height: 48px;
   }
-  .architecture-hint {
+  .backup-link {
+  font-size: 11px;
+  color: #8a95a7;
+  margin-top: 12px;
+}
+.backup-link > a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.architecture-hint {
     font-size: 10px;
   }
   .source-row {

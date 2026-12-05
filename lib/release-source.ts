@@ -135,7 +135,7 @@ export async function loadRelease(
   }
 }
 
-export function clientFor(platform: Exclude<Platform, "ios">): Client {
+export function clientFor(_platform: Exclude<Platform, "ios">): Client {
   return "flclash";
 }
 

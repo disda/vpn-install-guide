@@ -1,7 +1,12 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { R2Bucket } from "@cloudflare/workers-types";
-import { mirrorKeyFor } from "./mirror";
+import {
+  alternateAndroidName,
+  fileNameForTag,
+  mirrorKeyFor,
+  mirrorPathFor,
+} from "./mirror";
 
 type MirrorBindings = { DOWNLOADS?: R2Bucket };
 
@@ -54,4 +59,30 @@ export async function mirrorMarker(): Promise<MirrorMarker | null> {
   } catch {
     return null;
   }
+}
+
+// 备用下载地址：先找当前版本（Android 长短名互为别名），再用标记里的
+// 已校验版本；镜像里都没有时返回 null（调用方不悄悄回退直连）。
+export async function mirrorDownloadPath(
+  tag: string,
+  fileName: string,
+): Promise<string | null> {
+  if (await mirroredKey(tag, fileName)) {
+    return mirrorPathFor(tag, fileName);
+  }
+  const alias = alternateAndroidName(fileName);
+  if (alias && (await mirroredKey(tag, alias))) {
+    return mirrorPathFor(tag, alias);
+  }
+  const marker = await mirrorMarker();
+  const names = [fileName, alias].filter(
+    (name): name is string => name !== null,
+  );
+  for (const name of names) {
+    const mirroredName = marker ? fileNameForTag(name, marker.tag) : null;
+    if (marker && mirroredName && marker.fileNames.includes(mirroredName)) {
+      return mirrorPathFor(marker.tag, mirroredName);
+    }
+  }
+  return null;
 }
