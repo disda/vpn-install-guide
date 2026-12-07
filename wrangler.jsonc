@@ -11,6 +11,14 @@
       "pattern": "guide.wepic.top",
       "custom_domain": true,
     },
+    {
+      "pattern": "guide1.wepic.top",
+      "custom_domain": true,
+    },
+    {
+      "pattern": "guide2.wepic.top",
+      "custom_domain": true,
+    },
   ],
   "assets": {
     "directory": ".open-next/assets",
