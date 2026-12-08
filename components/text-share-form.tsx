@@ -84,7 +84,7 @@ export function TextShareForm() {
             <h2>粘贴你的文本</h2>
             <p>保留换行、空格和原始内容</p>
           </div>
-          <span className="text-expiry-badge">24 小时有效</span>
+          <span className="text-expiry-badge">48 小时有效</span>
         </div>
         <fieldset className="text-mode" disabled={pending}>
           <legend>内容格式</legend>
@@ -221,7 +221,7 @@ export function TextShareForm() {
           )}
         </div>
         <p className="text-dialog-footnote">
-          链接有效期为 24 小时，请只发送给需要的人。
+          链接有效期为 48 小时，请只发送给需要的人。
         </p>
         <button
           className="text-dialog-close"

@@ -139,7 +139,7 @@ test("创建后读取原文完全一致，链接为随机 ID，不包含内容",
   assert.equal(response.headers.get("cache-control"), "private, no-store");
   const result = await response.json();
   assert.match(result.path, /^\/text\/[a-f0-9]{32}$/);
-  assert.ok(result.expiresAt > Date.now() + 23 * 60 * 60 * 1000);
+  assert.ok(result.expiresAt > Date.now() + 47 * 60 * 60 * 1000);
   const id = result.path.split("/").at(-1);
   assert.equal(entries.size, 1);
   assert.equal(entries.get(id)?.text, text);
