@@ -175,16 +175,6 @@ export default function MuseDengluYouxiang() {
           <li key={faq.slice(0, 12)}>{faq}</li>
         ))}
       </ul>
-      <p className="blog-source">
-        转载自飞书文档，原文链接：
-        <a
-          href="https://zcndis5qga2e.feishu.cn/docx/X5m1dhZ41oPOM8xvNrkcQKlbnrh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          https://zcndis5qga2e.feishu.cn/docx/X5m1dhZ41oPOM8xvNrkcQKlbnrh
-        </a>
-      </p>
       <Link className="blog-back" href="/blog">
         ← 返回博客列表
       </Link>
