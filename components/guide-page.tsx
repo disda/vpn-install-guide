@@ -115,6 +115,9 @@ export function GuidePage({
             <Link className="header-help" href="/codex-reset">
               Codex 重置 <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
+            <Link className="header-help" href="/blog">
+              博客 <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
             <a className="header-help" href="#faq">
               遇到问题？<ArrowUpRight size={14} aria-hidden="true" />
             </a>

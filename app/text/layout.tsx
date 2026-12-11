@@ -24,9 +24,14 @@ export default function TextLayout({
             <span className="brand-divider" />
             <span className="brand-caption">TEXT SHARE</span>
           </Link>
-          <Link className="header-help" href="/">
-            返回安装指南 <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
+          <div className="header-actions">
+            <Link className="header-help" href="/blog">
+              博客 <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+            <Link className="header-help" href="/">
+              返回安装指南 <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </header>
       <main className="text-container">{children}</main>
