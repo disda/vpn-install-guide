@@ -72,16 +72,6 @@ export default function MuseChengpinhaoDenglu() {
           注意：这里的邮箱和验证码与上面 JSON 里的不是同一组示例，按原文照录。
         </p>
       </div>
-      <p className="blog-source">
-        转载自 AgentWJ，原文链接：
-        <a
-          href="https://www.agentwj.com/blog/musejiaocheng-2"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          https://www.agentwj.com/blog/musejiaocheng-2
-        </a>
-      </p>
       <Link className="blog-back" href="/blog">
         ← 返回博客列表
       </Link>
