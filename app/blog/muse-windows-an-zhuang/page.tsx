@@ -140,25 +140,11 @@ export default function MuseWindowsAnZhuang() {
         <li><strong>{"官方桌面端没开本地 Shell，跑不了命令行"}</strong>{"：客户端能点软件界面、读写本地文件、看当前窗口、用摄像头和剪贴板，但"}<strong>{"官方写死了不支持本地终端跑 PowerShell/cmd 或 git 脚本"}</strong>{"。平时真想让 Muse 帮你在本机跑构建、执行脚本或者多台电脑一起管，可以搭着开源的 "}<a href="https://github.com/Aenvo/MuseLink" target="_blank" rel="noopener noreferrer">{"MuseLink"}</a>{" 一起用。另外 Windows 客户端目前也还没有系统推送通知。"}</li>
         <li><strong>{"关机不影响云端任务"}</strong>{"：桌面端只是把你这台本地 PC 挂进来，原来跑在 Muse 云端虚拟机里的定时任务或后台工作，电脑关了它照样接着跑。"}</li>
       </ul>
-      <hr />
-      <h2>{"📚 更多实用教程"}</h2>
-      <ul>
-        <li><a href="https://x.com/zenjiannova/status/2124433418054488507" target="_blank" rel="noopener noreferrer">{"日区 Google AI 大学生优惠开通教程｜JP¥720/月享 4 年 Pro，还含 YouTube"}</a>{"：折合约 30 元/月拿下最长 4 年 Google AI Pro，含 5 TB 空间、YouTube 与 Antigravity 更高额度。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2124030419113001411" target="_blank" rel="noopener noreferrer">{"买海外 VPS 别再当冤大头！一篇看懂 CN2 GIA、9929、CMIN2 和「三网优化」"}</a>{"：拆解三大运营商优化线路区别，挑稳定海外 VPS 和中转机前必看。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2109966335669412023" target="_blank" rel="noopener noreferrer">{"《Muse 注册保姆级教程》"}</a>{"：从美西自建节点开始，按真实操作顺序配图走完首次 Muse 注册。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2119706244521029720" target="_blank" rel="noopener noreferrer">{"10 块钱拿下 .com 域名！Google Workspace 土耳其区注册保姆级教程"}</a>{"：实测 75 TRY/年（约 10 元）买 .com 顶级域名，手把手演示 Cloudflare 接入与取消订阅。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2117993174417461430" target="_blank" rel="noopener noreferrer">{"只需 3 分钟！手把手教你注册属于自己的 Muse！告别成品号，自己动手注册，账号更安心！"}</a>{"：免买成品号、也不用绑 Gemini Pro，自己动手 3 分钟注册更稳更省心。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2117587679324029321" target="_blank" rel="noopener noreferrer">{"【保姆级教程】StarryBlu 注册 & 入金全攻略！从开户注册、KYC 身份认证到虚拟卡、实体卡申请"}</a>{"：新加坡持牌多币种账户开户、护照认证、虚拟卡与实体卡申请及入金实测。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2128819290665259406" target="_blank" rel="noopener noreferrer">{"Infini Lite 美国 Visa 虚拟卡开卡实测：支持 Claude 订阅、免开卡费与 KYC 避坑"}</a>{"：美国 SoFi Bank 信用卡 BIN、美元消费 0 手续费，含 KYC 人工过审与免费美元/欧元银行开户。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2125579339525955611" target="_blank" rel="noopener noreferrer">{"别再被「原生家宽」割韭菜了：真假家宽怎么查、怎么买、哪家值？"}</a>{"：拆解真家宽、伪家宽与双 ISP 区别，防 Claude 充完值秒封号，到手验明 IP 质量。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2132455934496821734" target="_blank" rel="noopener noreferrer">{"手把手教你注册美区 PayPal！新号怎么养？什么时候绑卡？从注册到养号，一篇讲透！"}</a>{"：网页端与 App 端双路实测，涵盖 2FA 开启、双端绑卡与新号防风控经验。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2120459079932104807" target="_blank" rel="noopener noreferrer">{"免费领 500 MB新加坡家宽！Eskimo eSIM 安装与 Muse 注册实测"}</a>{"：填码白嫖 500 MB 新加坡家宽漫游流量，实测绕开银行卡年龄验证完成 Muse 注册。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2129523580123935213" target="_blank" rel="noopener noreferrer">{"$6.99 拿下美国手机号！Saily 电脑端购买、身份证认证与接码实测教程"}</a>{"：结账填码立减 5 美元、大陆身份证免护照过认证，实测可给美区 PayPal 和 Telegram 接码。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2120158293738013125" target="_blank" rel="noopener noreferrer">{"Gate Card 开卡教程：注册、认证与入金全流程"}</a>{"：身份证直接下卡、免护照免地址证明，3 分钟出卡，买海外服务和订阅很顺手。"}</li>
-        <li><a href="https://x.com/zenjiannova/status/2111725822268834238" target="_blank" rel="noopener noreferrer">{"FLClash 0.9.1 安装被反诈拦截？最新解决方案与图文教程"}</a>{"：安卓手机更新 FLClash 提示「不可安装」被拦截的实测排查与解决办法。"}</li>
-      </ul>
-      <p>{"你在改区安装 Muse Windows 版、配权限或者调快捷键哪一步卡住了，直接来 "}<a href="https://x.com/zenjiannova" target="_blank" rel="noopener noreferrer">{"X 上找我"}</a>{" 聊聊就行。"}</p>
-      <p>{"我是舒克，我们下篇见！"}</p>
+      <div className="blog-wechat">
+        <p>有问题扫码加我微信</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/blog/wechat-qr.jpg" alt="微信二维码，扫码添加好友" />
+      </div>
       <p className="blog-source">
         转自 X @zenjiannova（舒克），原文链接：
         <a

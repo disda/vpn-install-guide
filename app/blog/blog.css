@@ -199,3 +199,20 @@
 .blog-article a:hover {
   text-decoration: underline;
 }
+.blog-wechat {
+  text-align: center;
+  margin: 40px 0 8px;
+}
+.blog-wechat p {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #22304a;
+}
+.blog-wechat img {
+  width: 240px;
+  max-width: 72%;
+  height: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
