@@ -10,6 +10,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "muse-windows-an-zhuang",
+    title:
+      "手把手教你装 Muse Windows 版！微软商店锁区怎么办？怎么控电脑？从一键改区到桌面实测，一篇讲透！",
+    date: "2026-12-16",
+    excerpt:
+      "微软商店锁区怎么办？国内用户怎么安装？从一键改区、下载安装、账号登录到权限设置、语音快捷键和自动办公实测，一篇带你全部搞定。",
+    sourceLabel: "X @zenjiannova",
+    sourceUrl: "https://x.com/zenjiannova/status/2133135636446007582",
+  },
+  {
     slug: "muse-chengpinhao-denglu",
     title: "Muse成品号登录教程",
     date: "2026-10-30",

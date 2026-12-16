@@ -178,3 +178,24 @@
     padding: 20px;
   }
 }
+.blog-article hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 28px 0;
+}
+.blog-article blockquote {
+  margin: 20px 0 0;
+  padding: 12px 18px;
+  border-left: 3px solid var(--blue);
+  background: #f2f6ff;
+  border-radius: 0 12px 12px 0;
+  color: #3c4a61;
+}
+.blog-article a {
+  color: var(--blue);
+  text-decoration: none;
+  word-break: break-all;
+}
+.blog-article a:hover {
+  text-decoration: underline;
+}
