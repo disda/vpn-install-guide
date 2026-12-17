@@ -5,6 +5,15 @@ export const metadata: Metadata = {
   title: "Muse 成品号登录邮箱换成自己的（图文教程）· 连接指南",
   description:
     "Muse 成品号登录邮箱换成自己的：先用卡密里的微软邮箱登录，再到 Meta Account 里添加并验证自己的邮箱、设为默认，最后删掉旧邮箱。",
+  alternates: { canonical: "/blog/muse-denglu-youxiang-huancheng-ziji" },
+  openGraph: {
+    type: "article",
+    url: "/blog/muse-denglu-youxiang-huancheng-ziji",
+    siteName: "连接指南",
+    locale: "zh_CN",
+    images: ["/blog/muse-youxiang/step-1.png"],
+  },
+  twitter: { card: "summary_large_image", images: ["/blog/muse-youxiang/step-1.png"] },
 };
 
 type Step = {

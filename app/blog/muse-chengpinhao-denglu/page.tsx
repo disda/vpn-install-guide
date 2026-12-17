@@ -5,6 +5,15 @@ export const metadata: Metadata = {
   title: "Muse成品号登录教程 · 连接指南",
   description:
     "Muse成品号登录教程：打开收到的卡密，到 Muse 官网输入账号发送验证码，再复制接码链接到浏览器打开，1 分钟上手。",
+  alternates: { canonical: "/blog/muse-chengpinhao-denglu" },
+  openGraph: {
+    type: "article",
+    url: "/blog/muse-chengpinhao-denglu",
+    siteName: "连接指南",
+    locale: "zh_CN",
+    images: ["/blog/muse-chengpinhao-cover.jpg"],
+  },
+  twitter: { card: "summary_large_image", images: ["/blog/muse-chengpinhao-cover.jpg"] },
 };
 
 export default function MuseChengpinhaoDenglu() {

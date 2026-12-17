@@ -7,6 +7,15 @@ export const metadata: Metadata = {
     "ChatGPT 完全使用教程（2026 年 12 月版）：注册、手机端、电脑端、模型选择与套餐对比 · 连接指南",
   description:
     "从注册账号、iOS/安卓手机端安装、Windows/Mac 电脑端，到模型怎么选、Free/Go/Plus/Pro 套餐怎么对比、订阅怎么开通避坑，一篇万字长文讲透 ChatGPT。内容按 2026 年 12 月官方页面核对。",
+  alternates: { canonical: "/blog/chatgpt-jiaocheng" },
+  openGraph: {
+    type: "article",
+    url: "/blog/chatgpt-jiaocheng",
+    siteName: "连接指南",
+    locale: "zh_CN",
+    images: ["/blog/chatgpt/desktop-home.jpg"],
+  },
+  twitter: { card: "summary_large_image", images: ["/blog/chatgpt/desktop-home.jpg"] },
 };
 
 type Block =

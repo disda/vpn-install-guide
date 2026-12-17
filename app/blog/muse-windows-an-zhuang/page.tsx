@@ -5,6 +5,15 @@ export const metadata: Metadata = {
   title: "手把手教你装 Muse Windows 版！微软商店锁区怎么办？怎么控电脑？从一键改区到桌面实测，一篇讲透！ · 连接指南",
   description:
     "微软商店锁区怎么办？国内用户怎么安装 Muse Windows 版？从一键改区、下载安装、账号登录到权限设置、语音快捷键和自动办公实测，一篇带你全部搞定。",
+  alternates: { canonical: "/blog/muse-windows-an-zhuang" },
+  openGraph: {
+    type: "article",
+    url: "/blog/muse-windows-an-zhuang",
+    siteName: "连接指南",
+    locale: "zh_CN",
+    images: ["/blog/muse-windows/cover.jpg"],
+  },
+  twitter: { card: "summary_large_image", images: ["/blog/muse-windows/cover.jpg"] },
 };
 
 export default function MuseWindowsAnZhuang() {
