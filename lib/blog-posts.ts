@@ -10,6 +10,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "chatgpt-jiaocheng",
+    title:
+      "ChatGPT 完全使用教程（2026 年 12 月版）：注册、手机端、电脑端、模型选择与套餐对比",
+    date: "2026-12-18",
+    excerpt:
+      "从注册账号、iOS/安卓手机端安装、Windows/Mac 电脑端，到模型怎么选、Free/Go/Plus/Pro 套餐对比、订阅开通避坑，一篇万字长文讲透。内容按 2026 年 12 月官方页面核对。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "muse-windows-an-zhuang",
     title:
       "手把手教你装 Muse Windows 版！微软商店锁区怎么办？怎么控电脑？从一键改区到桌面实测，一篇讲透！",
