@@ -201,11 +201,15 @@ const blocks: Block[] = [
   { t: "h3", text: "2. Windows 客户端" },
   {
     t: "p",
-    text: "Windows 版通过 **Microsoft Store（微软商店）**分发，商店里搜 ChatGPT，认准 OpenAI 发布。系统要求 Windows 10 x64 或 arm64、版本 17763.0 或更高。也可以从官方下载页 [chatgpt.com/download](https://chatgpt.com/download) 进入。懂命令行的可以用 winget 安装，官方包 ID 是 9NT1R1C2HH7J。注意别去第三方下载站搜「ChatGPT 安装包」，仿冒包一直都有。",
+    text: "Windows 版有两条官方渠道。**首选微软商店**：商店里搜 ChatGPT，认准 OpenAI 发布、名字就叫 ChatGPT 的那个（商店 ID 9PLM9XGG6VKS），这是整合了 Chat、Work、Codex 的新版。注意商店里还有一个 **ChatGPT Classic，那是旧版**，别装错。懂命令行的可以用 winget：`winget install --id 9PLM9XGG6VKS -s msstore`。也可以从官方下载页 [chatgpt.com/download](https://chatgpt.com/download) 进入。系统要求 Windows 10 x64 或 arm64、版本 17763.0 或更高。",
   },
   {
     t: "p",
-    text: "**国内用户注意：微软商店中国区装不了。**我查了微软商店的目录数据，中国区市场下 ChatGPT 只有「查看详情」、没有安装权限，美国区才开放安装——和 Muse Windows 版是同一个情况。解决办法也一样，**把 Windows 地区临时改成美国**：打开「设置 → 时间和语言 → 语言和区域」，把「国家/地区」改成美国，重新打开微软商店就能装了；装完把地区改回中国，不影响使用。不用换微软账号，也不用改系统语言。winget 走的是同一个商店目录，地区没改对一样装不了。商店里现在这个包名叫 ChatGPT Classic，是旧版；新版（整合 Chat、Work、Codex）从官方下载页进入安装，装好后登录会跳回浏览器选账号，选完自动回到客户端。",
+    text: "**国内用户**：我查了微软商店的目录数据，新版 ChatGPT 在中国区市场是开放安装的，不用改地区；被锁区的是旧版 Classic（中国区只有查看权限、装不了）。所以如果你在商店里看到「此应用尚未在你所在区域提供」，大概率是点进了 Classic，退出来选新版即可。万一商店本身抽风，也可以像装 Muse 那样把「设置 → 时间和语言 → 语言和区域 → 国家/地区」临时改成美国再装，装完改回中国。",
+  },
+  {
+    t: "p",
+    text: "**第二条渠道：官网直下安装包。**OpenAI 官方提供了 MSIX 安装包直链，不经过商店：[ChatGPT-x64.msix](https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix)（Intel/AMD 电脑，约 740MB）、[ChatGPT-arm64.msix](https://persistent.oaistatic.com/codex-app-prod/ChatGPT-arm64.msix)（骁龙等 ARM 笔记本）。下载后双击即可安装，装好后会自动检查更新。商店被公司组策略禁用、LTSC 精简系统、或商店组件损坏时，用这条路；双击装不上时，配合官方离线许可证 [ChatGPT-License.xml](https://persistent.oaistatic.com/codex-app-prod/ChatGPT-License.xml) 用管理员 PowerShell 执行 Add-AppxProvisionedPackage 离线部署。注意只认 persistent.oaistatic.com 这个官方域名，第三方下载站的「ChatGPT 安装包」不要碰，仿冒包一直都有。装好后登录会跳回浏览器选账号，选完自动回到客户端。",
   },
   { t: "h3", text: "3. macOS 客户端" },
   {
