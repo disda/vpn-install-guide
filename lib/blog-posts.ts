@@ -11,10 +11,10 @@ export type BlogPost = {
 export const blogPosts: BlogPost[] = [
   {
     slug: "gpt-6-3-astra",
-    title: "GPT-6.3 Astra 炸裂在哪：X 用户实测、额度真相与档位选择",
+    title: "GPT-6.3 Astra 炸裂在哪：实测演示、额度真相与档位选择",
     date: "2026-12-18",
     excerpt:
-      "OpenAI 12 月 11 日发布旗舰模型 GPT-6.3 Astra：原生理解音视频、Persistent mode 单任务跑一整天、Plus 用量给到 3 倍。结合 X 上一周真实用户反馈，讲清能力、额度真相、档位选择与避坑。",
+      "OpenAI 12 月 11 日发布旗舰模型 GPT-6.3 Astra：原生理解音视频、Persistent mode 单任务跑一整天、Plus 用量给到 3 倍。结合发布一周真实用户反馈，讲清能力、额度真相、档位选择与避坑。",
     sourceLabel: "本站原创",
     sourceUrl: "",
   },
