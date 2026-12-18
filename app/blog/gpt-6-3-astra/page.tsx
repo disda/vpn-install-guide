@@ -28,6 +28,7 @@ type Block =
   | { t: "ul"; items: string[] }
   | { t: "ol"; items: string[] }
   | { t: "img"; src: string; alt: string; caption?: string; phone?: boolean }
+  | { t: "video"; src: string; poster: string; caption?: string }
   | { t: "table"; head: string[]; rows: string[][] }
   | { t: "quote"; text: string }
   | { t: "hr" };
@@ -132,6 +133,33 @@ const blocks: Block[] = [
     t: "p",
     text: "多模态演示最刷屏：[@Intelligence_ai](https://x.com/Intelligence_ai/status/2132995321836052915) 让它读手机解锁视频，5 次对 4 次；[@YxzRainy](https://x.com/YxzRainy/status/2133581633387421913) 做马赛克/模糊图还原测试，效果被形容为惊人。跑分帖里 [@Adam_GPT](https://x.com/Adam_GPT/status/2132559164258091224) 的数据值得看：Astra Medium 约 57.2 分、单任务约 5.56 美分，优于 Sol High 的约 54.8 分、7.59 美分——**低档位又强又省**，这和官方「Medium 档分数最高、成本最低」的说法对得上。长任务评价两极：有人晒十几小时持续干活，也有人说中途跑偏翻车。",
   },
+  {
+    t: "video",
+    src: "/blog/gpt63-astra/password-demo-960.mp4",
+    poster: "/blog/gpt63-astra/password-thumb.jpg",
+    caption:
+      "演示视频：手机屏幕全程熄灭，只靠手指动作视频猜出解锁密码，5 次对 4 次（视频源 X @Intelligence_ai）",
+  },
+  {
+    t: "img",
+    src: "/blog/gpt63-astra/mosaic-2.jpg",
+    alt: "GPT-6.3 Astra 还原微信马赛克打码文字的测试截图",
+    caption: "马赛克还原测试：微信自带马赛克打码后让 6.3 Astra 还原原文（图源 X @YxzRainy）",
+  },
+  {
+    t: "img",
+    src: "/blog/gpt63-astra/mosaic-1.jpg",
+    alt: "马赛克还原测试的对话截图",
+    caption: "同上测试的对话过程（图源 X @YxzRainy）",
+    phone: true,
+  },
+  {
+    t: "video",
+    src: "/blog/gpt63-astra/adam-benchmark.mp4",
+    poster: "/blog/gpt63-astra/creative.jpg",
+    caption:
+      "跑分对比：Astra Medium 约 57.2 分、单任务约 5.56 美分，优于 Sol High（视频源 X @Adam_GPT）",
+  },
   { t: "h3", text: "额度：说法两极，而且随时间变了" },
   {
     t: "p",
@@ -141,6 +169,12 @@ const blocks: Block[] = [
   {
     t: "p",
     text: "X 上最有价值的一条经验来自 [@helei32](https://x.com/helei32/status/2133387540808052763)：体验糟多半是**旧 AGENTS.md 和冗余提示词在限制 6.3**。给上一代模型写的逐步指挥式提示词，到了 6.3 反而是枷锁。正确姿势是删掉冗余约束，只给目标和可衡量的验收标准，让它在持续模式里自己跑。简单问答用低档省额度，长任务、代码库级改造、多模态核查才上 Astra。",
+  },
+  {
+    t: "img",
+    src: "/blog/gpt63-astra/agents-md.jpg",
+    alt: "旧 AGENTS.md 限制 GPT-6.3 Astra 发挥的说明图",
+    caption: "旧 AGENTS.md 与冗余提示词拖累 6.3 的说明（图源 X @helei32）",
   },
   { t: "h3", text: "吐槽：降智感与路由质疑" },
   {
@@ -226,6 +260,19 @@ function renderBlock(block: Block, index: number) {
         <figure key={index} className={block.phone ? "blog-phone" : undefined}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={block.src} alt={block.alt} loading="lazy" />
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      );
+    case "video":
+      return (
+        <figure key={index}>
+          <video
+            src={block.src}
+            poster={block.poster}
+            controls
+            preload="metadata"
+            playsInline
+          />
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );
