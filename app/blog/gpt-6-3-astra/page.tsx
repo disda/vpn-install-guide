@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title:
-    "GPT-6.3 Astra 炸裂在哪：实测演示、额度真相与档位选择 · 连接指南",
+    "GPT-6.3 Astra 玩法大全：上线一周，网友把它玩坏了 · 连接指南",
   description:
-    "OpenAI 12 月 11 日发布旗舰模型 GPT-6.3 Astra：原生理解音视频、Persistent mode 单任务跑一整天、Plus 用量给到 3 倍。结合发布一周的真实用户反馈，讲清能力、额度、档位和避坑。",
+    "GPT-6.3 Astra 能直接看视频、听声音，上线一周网友玩出花：笔迹识字、眼睛读密码、马赛克破解、圆明园复原、碎纸还原、听骰子、动作提示词……12 个最炸案例一次看齐，附怎么用上 6.3 的步骤。",
   alternates: { canonical: "/blog/gpt-6-3-astra" },
   openGraph: {
     type: "article",
@@ -59,176 +59,260 @@ function renderInline(text: string): ReactNode[] {
 
 const blocks: Block[] = [
   {
-    t: "p",
-    text: "12 月 11 日，OpenAI 发布了新旗舰模型 **GPT-6.3 Astra**，距上一代 6.2 Astra 只隔了 24 天。这一周关于它的演示刷了屏：一边是各种「炸裂」演示——读视频、还原马赛克、一个任务跑十几个小时；一边是额度账——「三倍额度真香」和「Ultra 两句话烧光 Plus」两种说法同时存在。这篇把官方事实和发布一周的真实用户反馈分开讲：哪些是真的，额度到底怎么算，档位怎么选才不亏。",
+    "t": "p",
+    "text": "GPT-6.3 Astra 上线才一周，网友已经把它玩出花了。"
   },
   {
-    t: "quote",
-    text: "先说结论：6.3 Astra 是目前 OpenAI 最强的干活模型，Plus 就能用，Medium 档是性价比甜点；但它不在普通 Chat 里，入口在 Work / Codex 标签页，Ultra 档 Plus 根本烧不起。只聊天的人用不上它，写代码、跑长任务的人值得专门学一下。",
-  },
-  { t: "h2", text: "一、GPT-6.3 Astra 是什么，在哪用" },
-  {
-    t: "p",
-    text: "GPT-6.3 Astra 是 OpenAI 当前的旗舰模型，定位是「最难的工作」：复杂编程、视觉设计、专业长任务。12 月 11 日起在 ChatGPT 和 Codex 中分阶段推送，**Plus、Pro、Business、Edu、Enterprise 都能用，Free 和 Go 没有**。API 里模型 ID 是 `gpt-6.3-astra`，价格和 6.2 Astra 一样：输入 $8、输出 $40 每百万 token。",
+    "t": "p",
+    "text": "这一代最大的变化，是它能**直接看视频、听声音**，不用再抽帧、不用先转文字。于是各种离谱玩法冒了出来，一个比一个夸张。我把这一周最炸的案例收集齐了，看完你就知道为什么大家都在喊离谱。"
   },
   {
-    t: "p",
-    text: "**入口是最容易搞混的地方**：它不在普通 Chat 的模型选择器里，而在桌面端/网页端的 **Work 或 Codex 标签页**。Plus 用户在 Work 的 Default 滑杆里能看到它（Light / Medium 档），在 Codex 里按名字选中后可以开到 Max 档，Pro 还有 Ultra 档。Codex CLI 需要 0.177.1 或更新版本，命令是 `/model`。推送是分阶段的，Work 和 Codex 到达时间可能不一致，一个有了不代表另一个也有。",
-  },
-  { t: "h2", text: "二、三大新能力" },
-  { t: "h3", text: "1. 原生理解音频和视频" },
-  {
-    t: "p",
-    text: "以前模型「看」视频靠抽帧、「听」音频靠转文字，细节全丢。6.3 Astra **直接把声音当 token 处理**，能听出语气变化和背景音；视频里能捕捉静帧看不出的细微动作，还能把声音和画面动作对齐。官方演示里，它只听击球声、看球员和球的运动，就把网球轨迹在三维空间里重建了出来。用法很简单：在 Work / Codex 里把视频或录音拖进去直接问。",
+    "t": "h2",
+    "text": "1、笔迹识字"
   },
   {
-    t: "img",
-    src: "/blog/gpt63-astra/creative.jpg",
-    alt: "GPT-6.3 Astra 创意工作官方演示图",
-    caption: "官方演示：用 6.3 Astra 做视频与动画创作（图源 OpenAI）",
-  },
-  { t: "h3", text: "2. Persistent mode：单任务跑数小时到一整天" },
-  {
-    t: "p",
-    text: "Codex 和 API 新增 **Persistent mode（持续模式）**：给它一个目标，它自己持续工作数小时、有时超过一天，期间不断质疑自己的假设、用每次尝试的结果改进下一步。在 Codex 设置里开启。官方数据：给足 24 小时，它在一组此前未解的数学研究问题上从 Max 档的 67.3% 提升到 78.5%。这已经不是「回答问题」，是「接活干活」了。",
-  },
-  { t: "h3", text: "3. 用量给到 3 倍，速度还快了 25%" },
-  {
-    t: "p",
-    text: "Plus、Pro、Business 用户的 6.3 Astra 包含用量是 6.2 Astra 的 **3 倍**；API 侧标准和快速模式的服务速度提升 25%，官方称这是他们迄今最快的旗舰模型。官方估算 Plus 在 Codex 里 5 小时窗口约 18–150 条本地消息（6.2 Astra 是 6–50 条），注意这是估算区间，实际取决于任务大小。",
+    "t": "video",
+    "src": "/blog/gpt63-astra/handwriting.mp4",
+    "poster": "/blog/gpt63-astra/handwriting-thumb.jpg",
+    "caption": "笔迹识字演示（视频源网友 @Nicole_yang88）"
   },
   {
-    t: "img",
-    src: "/blog/gpt63-astra/engineering.jpg",
-    alt: "GPT-6.3 Astra 工程能力官方演示图",
-    caption: "官方演示：把 3D 模型转成 2D 工程图纸（图源 OpenAI）",
-  },
-  { t: "h2", text: "三、跑分怎么看" },
-  {
-    t: "p",
-    text: "官方公布的对比表里，6.3 Astra 在多数项目上第一，而且**单任务成本明显低于 Claude Fable 5.2**——Terminal-Bench 4.1（智能体编程）它 67.3% 对 Fable 的 65.8%，成本只要对方的约十分之一。节选几项：",
+    "t": "p",
+    "text": "镜头故意避开纸面，只拍手。它靠手部微动作加上笔尖的沙沙声，把整句话还原了出来，连大小写都没错。"
   },
   {
-    t: "table",
-    head: ["基准", "GPT-6.3 Astra", "Claude Fable 5.2", "Gemini 4 Neon"],
-    rows: [
-      ["Terminal-Bench 4.1（智能体编程）", "**67.3%**", "65.8%", "61.2%"],
-      ["Vals Code Migration（代码迁移）", "**89.6%**", "85.8%", "75.8%"],
-      ["Vals Index（专业工作）", "**71.7%**", "70.4%", "69.8%"],
-      ["AA Intelligence Index（综合）", "64.0", "**64.8**", "61.5"],
-      ["FrontierCode-AA（智能体编程）", "48.4%", "**48.8%**", "44.4%"],
-    ],
+    "t": "p",
+    "text": "以后考试防作弊，还得防摄像头。。。"
   },
   {
-    t: "p",
-    text: "提醒一句：这是官方自家公布的跑分，项目选择和口径都对自家有利。综合指数和 FrontierCode 上 Fable 5.2 仍略领先，差距在 1 个百分点内。真实差距要看你自己的任务，跑分当参考不当圣旨。",
-  },
-  { t: "h2", text: "四、真实用户这一周怎么说" },
-  {
-    t: "p",
-    text: "我把发布这一周的实测帖和讨论翻了一遍。先泼冷水：**营销号、卖号帖、病毒式演示复读占比很高，尤其中文区**，「Plus 个位数跑满血 6.3」这类是卖号广告，不是用户体验。下面只挑真实用户帖归纳。",
-  },
-  { t: "h3", text: "能力演示：确实能打" },
-  {
-    t: "p",
-    text: "多模态演示最刷屏：[@Intelligence_ai](https://x.com/Intelligence_ai/status/2132995321836052915) 让它读手机解锁视频，5 次对 4 次；[@YxzRainy](https://x.com/YxzRainy/status/2133581633387421913) 做马赛克/模糊图还原测试，效果被形容为惊人。跑分帖里 [@Adam_GPT](https://x.com/Adam_GPT/status/2132559164258091224) 的数据值得看：Astra Medium 约 57.2 分、单任务约 5.56 美分，优于 Sol High 的约 54.8 分、7.59 美分——**低档位又强又省**，这和官方「Medium 档分数最高、成本最低」的说法对得上。长任务评价两极：有人晒十几小时持续干活，也有人说中途跑偏翻车。",
+    "t": "h2",
+    "text": "2、眼睛里读密码"
   },
   {
-    t: "video",
-    src: "/blog/gpt63-astra/password-demo-960.mp4",
-    poster: "/blog/gpt63-astra/password-thumb.jpg",
-    caption:
-      "演示视频：手机屏幕全程熄灭，只靠手指动作视频猜出解锁密码，5 次对 4 次（视频源 X @Intelligence_ai）",
+    "t": "video",
+    "src": "/blog/gpt63-astra/eyes.mp4",
+    "poster": "/blog/gpt63-astra/eyes-thumb.jpg",
+    "caption": "眼睛读密码演示（视频源网友 @themianoo）"
   },
   {
-    t: "img",
-    src: "/blog/gpt63-astra/mosaic-2.jpg",
-    alt: "GPT-6.3 Astra 还原微信马赛克打码文字的测试截图",
-    caption: "马赛克还原测试：微信自带马赛克打码后让 6.3 Astra 还原原文（图源 X @YxzRainy）",
+    "t": "p",
+    "text": "提示词里压根没提「密码」两个字，只是问它眼睛里看到了什么，它就从眼球反光里把密码读了出来。"
   },
   {
-    t: "img",
-    src: "/blog/gpt63-astra/mosaic-1.jpg",
-    alt: "马赛克还原测试的对话截图",
-    caption: "同上测试的对话过程（图源 X @YxzRainy）",
-    phone: true,
+    "t": "p",
+    "text": "这下真的是看我眼神行事了。"
   },
   {
-    t: "video",
-    src: "/blog/gpt63-astra/adam-benchmark.mp4",
-    poster: "/blog/gpt63-astra/creative.jpg",
-    caption:
-      "跑分对比：Astra Medium 约 57.2 分、单任务约 5.56 美分，优于 Sol High（视频源 X @Adam_GPT）",
-  },
-  { t: "h3", text: "额度：说法两极，而且随时间变了" },
-  {
-    t: "p",
-    text: "这是中文区最热的话题。12 月 12 日前后一片「额度无限/三倍真香」，如 [@laopai123](https://x.com/laopai123/status/2131669667794342157) 称 Pro 100 档额度近乎无限；但同一天 [@StargridAI](https://x.com/StargridAI/status/2131456782820381043) 就说持续模式几秒耗尽额度。到 12 月 17 日抱怨明显变多，[@Allinxhk](https://x.com/Allinxhk/status/2133521984965452211) 称 Plus 开 Ultra 两句话烧掉 5 小时额度。我的判断：**「无限」多半是发布初期计量异常，不要当现行规则**；真实状态是官方说的 3 倍用量，Plus 能用，但 Ultra/Max 档 Plus 烧不起。档位共识很一致：**Medium 性价比最高、High 最香、Ultra 最耗**。",
-  },
-  { t: "h3", text: "使用技巧共识：少管它" },
-  {
-    t: "p",
-    text: "最有价值的一条经验来自网友 [@helei32](https://x.com/helei32/status/2133387540808052763)：体验糟多半是**旧 AGENTS.md 和冗余提示词在限制 6.3**。给上一代模型写的逐步指挥式提示词，到了 6.3 反而是枷锁。正确姿势是删掉冗余约束，只给目标和可衡量的验收标准，让它在持续模式里自己跑。简单问答用低档省额度，长任务、代码库级改造、多模态核查才上 Astra。",
+    "t": "h2",
+    "text": "3、熄屏猜解锁密码"
   },
   {
-    t: "img",
-    src: "/blog/gpt63-astra/agents-md.jpg",
-    alt: "旧 AGENTS.md 限制 GPT-6.3 Astra 发挥的说明图",
-    caption: "旧 AGENTS.md 与冗余提示词拖累 6.3 的说明（图源 X @helei32）",
-  },
-  { t: "h3", text: "吐槽：降智感与路由质疑" },
-  {
-    t: "p",
-    text: "最突出的质疑是「挂羊头卖狗肉」：[@gshota666](https://x.com/gshota666/status/2133473270418829693) 贴了模型指纹测试，称某入口测出以 6.2 Astra 为主、6.3 占比很低。这种测试方法本身可靠性存疑，但它反映了真实体感问题：**分阶段推送期间，你选的模型和实际跑的未必一致**，觉得「没变强」先确认入口和档位，别急着下结论。其次是入口混淆（Work/Codex 与 Chat 分不清）、Codex 默认切到 Astra 后不习惯。速度慢的抱怨相对少，长任务耗时长更多被当作「在干活」。",
-  },
-  { t: "h2", text: "五、档位怎么选" },
-  {
-    t: "table",
-    head: ["档位", "适合场景", "额度提醒"],
-    rows: [
-      ["Light", "简单改代码、快速问答、批量小任务", "最省，Plus 日常主力"],
-      ["**Medium**", "日常开发、文档处理、多数工作任务", "**甜点档**：官方与用户实测都说性价比最高"],
-      ["High", "复杂 bug、跨文件改造、重要交付", "用户口碑「最香」，Plus 慎开长任务"],
-      ["Max", "难题攻坚、长任务持续模式", "很耗，Plus 偶尔用，Pro 才适合常开"],
-      ["Ultra", "多 Agent 并行（仅 Pro）", "Plus 没有；Pro 开之前先看 Usage"],
-    ],
+    "t": "video",
+    "src": "/blog/gpt63-astra/password-demo-960.mp4",
+    "poster": "/blog/gpt63-astra/password-thumb.jpg",
+    "caption": "熄屏猜解锁密码演示（视频源网友 @Intelligence_ai）"
   },
   {
-    t: "p",
-    text: "记住额度池是 Chat、Work、Codex **共用**的：白天 Codex 开 Max 跑长任务，晚上聊天的高思考额度就没了。开大档之前先去 Settings → Usage 看一眼剩余量，这个习惯能救命。",
+    "t": "p",
+    "text": "手机屏幕全程熄灭，只给它看手指滑动的视频，5 次猜对 4 次。"
   },
-  { t: "h2", text: "六、谁该用，谁不用" },
   {
-    t: "ul",
-    items: [
-      "**写代码/跑长任务的 Plus 用户**：直接用，Medium 档起步，这正是 3 倍用量想让你干的事。",
-      "**只聊天、写文案、查资料**：用不上，Chat 里的 GPT-6 Sol / 6.2 Sol 更顺手，Instant 还不限量。",
-      "**Free / Go 用户**：没有 6.3 Astra，想体验最低门槛是 Plus（$20/月），开通避坑看本站 [ChatGPT 完全使用教程](https://guide.wepic.top/blog/chatgpt-jiaocheng)。",
-      "**重度 Codex 用户**：Plus 的 Ultra 不存在、Max 烧得快，经常撞墙就考虑 Pro $100 档，先算账再升。",
-      "**开发者**：API 价格没涨，音视频理解和持续模式是新增量，模型 ID `gpt-6.3-astra`，CLI 记得升到 0.177.1+。",
-    ],
+    "t": "p",
+    "text": "在别人面前解锁手机，以后都得侧着身子了。。。"
   },
-  { t: "h2", text: "七、常见问题" },
-  { t: "h3", text: "为什么我在 Chat 里找不到 6.3 Astra" },
   {
-    t: "p",
-    text: "它只在 Work / Codex 标签页。Chat 里的 Pro 选项是 GPT-6 Pro（基于 GPT-6 Astra），和 6.3 Astra 不是一回事，额度也分开算。",
+    "t": "h2",
+    "text": "4、马赛克破解"
   },
-  { t: "h3", text: "Plus 额度真的有 3 倍吗" },
   {
-    t: "p",
-    text: "官方口径是包含用量为 6.2 Astra 的 3 倍（标准速度）。「无限额度」的说法集中在发布初期，疑似计量异常，现在别指望。Plus 开 Ultra 不存在（那是 Pro 档位），开 Max 两句话烧光 5 小时窗口是真实反馈，档位纪律很重要。",
+    "t": "img",
+    "src": "/blog/gpt63-astra/mosaic-2.jpg",
+    "alt": "GPT-6.3 Astra 还原微信马赛克打码文字的测试截图",
+    "caption": "马赛克还原测试（图源网友 @YxzRainy）"
   },
-  { t: "h3", text: "感觉没变强，是降智了吗" },
   {
-    t: "p",
-    text: "先排查三件事：入口对不对（Work/Codex 里选的才是 6.3）、档位是不是太低、旧 AGENTS.md/提示词是不是在拖后腿。分阶段推送期间也可能还没轮到你的账号。都排除再谈降智。",
+    "t": "img",
+    "src": "/blog/gpt63-astra/mosaic-1.jpg",
+    "alt": "马赛克还原测试的对话截图",
+    "caption": "同上测试的对话过程",
+    "phone": true
   },
-  { t: "hr" },
   {
-    t: "p",
-    text: "参考：[OpenAI 官方发布文](https://openai.com/index/introducing-gpt-6-3-astra/)、官方帮助中心模型选择说明；用户实测样本截至 2026 年 12 月 18 日，营销帖已剔除，体感类结论请结合自己的任务验证。模型和额度规则更新很快，本文口径截至 2026 年 12 月 18 日。",
+    "t": "p",
+    "text": "微信自带的马赛克打码，本来以为是假的，结果它真能把原文分析出来。"
   },
+  {
+    "t": "p",
+    "text": "以后发敏感信息，务必厚码，不然等于没打。"
+  },
+  {
+    "t": "h2",
+    "text": "5、圆明园复原"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/yuanmingyuan.mp4",
+    "poster": "/blog/gpt63-astra/yuanmingyuan-thumb.jpg",
+    "caption": "圆明园复原演示（视频源网友 @Khazix0918）"
+  },
+  {
+    "t": "p",
+    "text": "网上复原圆明园、清明上河图的视频刷屏了，残垣断壁直接变回当年的样子。"
+  },
+  {
+    "t": "p",
+    "text": "以前只能靠想象的画面，现在都能试着复现一波。"
+  },
+  {
+    "t": "h2",
+    "text": "6、听演奏扒乐谱"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/music.mp4",
+    "poster": "/blog/gpt63-astra/music-thumb.jpg",
+    "caption": "听演奏扒乐谱演示（视频源网友 @Numbcoder）"
+  },
+  {
+    "t": "p",
+    "text": "扔给它一段吉他演奏视频，它直接把乐谱和指法谱都扒了出来。"
+  },
+  {
+    "t": "p",
+    "text": "这个我不懂，就感觉很厉害。"
+  },
+  {
+    "t": "h2",
+    "text": "7、碎纸还原"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/shredder.mp4",
+    "poster": "/blog/gpt63-astra/shredder-thumb.jpg",
+    "caption": "碎纸还原演示（视频源网友 @Dav338876）"
+  },
+  {
+    "t": "p",
+    "text": "被碎纸机打碎的文档，它能拼回完整内容。"
+  },
+  {
+    "t": "p",
+    "text": "机密文件以后光靠碎纸机不行了，得一把火烧了才放心。。。"
+  },
+  {
+    "t": "h2",
+    "text": "8、骨骼迁移"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/skeleton.mp4",
+    "poster": "/blog/gpt63-astra/skeleton-thumb.jpg",
+    "caption": "骨骼迁移演示（视频源网友 @octopusaia）"
+  },
+  {
+    "t": "p",
+    "text": "给它一段 K-pop 舞蹈视频，它自己做动作捕捉、骨骼绑定，再把动作迁移到 3D 角色身上。"
+  },
+  {
+    "t": "p",
+    "text": "动作捕捉棚的活儿，正在被一句话替代。"
+  },
+  {
+    "t": "h2",
+    "text": "9、语音指挥打游戏"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/lol.mp4",
+    "poster": "/blog/gpt63-astra/lol-thumb.jpg",
+    "caption": "语音指挥打英雄联盟演示（视频源网友 @Fanzzka）"
+  },
+  {
+    "t": "p",
+    "text": "纯靠嘴指挥，AI 操控鼠标代打英雄联盟。能力还一般，但已经能操作了。"
+  },
+  {
+    "t": "p",
+    "text": "手速不快没关系，嘴速够快就行。以后对线的可能不是人，也不是人机，是人机结合。。。"
+  },
+  {
+    "t": "h2",
+    "text": "10、听骰子"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/dice.mp4",
+    "poster": "/blog/gpt63-astra/dice-thumb.jpg",
+    "caption": "听骰子演示（视频源网友 @Lovislexus）"
+  },
+  {
+    "t": "p",
+    "text": "骰盅还没揭开，它已经把点数猜出来了，听声音识骰。"
+  },
+  {
+    "t": "p",
+    "text": "澳门赌神诚不欺我，赌场以后怕是要禁手机了。"
+  },
+  {
+    "t": "h2",
+    "text": "11、动作提示词"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/roll.mp4",
+    "poster": "/blog/gpt63-astra/roll-thumb.jpg",
+    "caption": "动作提示词演示（视频源网友 @bloomjpg）"
+  },
+  {
+    "t": "p",
+    "text": "想让 Codex 做游戏里的翻滚技能，又描述不出来？真人自己在地上滚两圈给它看，它真看懂了，角色的翻滚躲避就这么做出来了。"
+  },
+  {
+    "t": "p",
+    "text": "原来提示词不会写，还可以直接演给 AI 看！！！"
+  },
+  {
+    "t": "h2",
+    "text": "12、自动视频解说"
+  },
+  {
+    "t": "video",
+    "src": "/blog/gpt63-astra/commentary.mp4",
+    "poster": "/blog/gpt63-astra/commentary-thumb.jpg",
+    "caption": "自动视频解说演示（视频源网友 @hackapreneur）"
+  },
+  {
+    "t": "p",
+    "text": "28 分钟的网球比赛，它自己剪成短回放，解说词自己写，配音自己配。"
+  },
+  {
+    "t": "p",
+    "text": "视频解说的饭碗，也要重构了？"
+  },
+  {
+    "t": "p",
+    "text": "以上只是这一周的一小部分。想想你生活里，还有哪些事能交给它？"
+  },
+  {
+    "t": "h2",
+    "text": "怎么用上 GPT-6.3 Astra"
+  },
+  {
+    "t": "ol",
+    "items": [
+      "打开 [chatgpt.com](https://chatgpt.com)，如果打不开，先把网络问题弄好。",
+      "用 Gmail、QQ、163 等邮箱注册一个账号就行，注册细节看本站的 [ChatGPT 完全使用教程](https://guide.wepic.top/blog/chatgpt-jiaocheng)。",
+      "免费账号能体验基本功能；6.3 Astra 在 **Plus 及以上套餐**的 Work / Codex 标签页里，Plus 用量是上一代的 3 倍。日常用 Medium 档最划算，Max 档烧额度很快，悠着点开。"
+    ]
+  },
+  {
+    "t": "p",
+    "text": "升级、代充、开通遇到问题，或者想交流玩法，扫码加我微信。"
+  },
+  {
+    "t": "p",
+    "text": "以上，我是小卡，欢迎交流学习。"
+  }
 ];
 
 function renderBlock(block: Block, index: number) {
@@ -313,11 +397,9 @@ function renderBlock(block: Block, index: number) {
 export default function Gpt63Astra() {
   return (
     <article className="blog-article">
-      <h1>{"GPT-6.3 Astra 炸裂在哪：实测演示、额度真相与档位选择"}</h1>
+      <h1>{"GPT-6.3 Astra 玩法大全：上线一周，网友把它玩坏了"}</h1>
       <p className="blog-lead">
-        OpenAI 12 月 11 日发布旗舰模型 GPT-6.3
-        Astra：原生理解音视频、单任务可跑一整天、Plus 用量给到 3
-        倍。结合发布一周的真实用户反馈，讲清能力、额度与避坑。
+能直接看视频、听声音的新模型，上线一周被网友玩出花。12 个最炸案例一次看齐。
       </p>
       <time dateTime="2026-12-18">2026-12-18</time>
       <figure>
