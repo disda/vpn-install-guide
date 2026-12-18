@@ -10,6 +10,16 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "muse-jiaocheng",
+    title: "Muse 教程：Meta 的 AI 管家有多能干？新手一次看懂",
+    date: "2026-12-18",
+    excerpt:
+      "有云电脑、能打电话订票比价的 AI 管家。注册地区、成品号风险、套餐对比、高手玩法与避坑清单，附真实用户演示。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+
+  {
     slug: "gpt-6-3-astra",
     title: "GPT-6.3 Astra 有多离谱？12 个玩法看傻了",
     date: "2026-12-18",
