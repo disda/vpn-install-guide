@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
   title:
-    "GPT-6.3 Astra 玩法大全：上线一周，网友把它玩坏了 · 连接指南",
+    "GPT-6.3 Astra 有多离谱？12 个玩法看傻了 · 连接指南",
   description:
     "GPT-6.3 Astra 能直接看视频、听声音，上线一周网友玩出花：笔迹识字、眼睛读密码、马赛克破解、圆明园复原、碎纸还原、听骰子、动作提示词……12 个最炸案例一次看齐，附怎么用上 6.3 的步骤。",
   alternates: { canonical: "/blog/gpt-6-3-astra" },
@@ -397,7 +397,7 @@ function renderBlock(block: Block, index: number) {
 export default function Gpt63Astra() {
   return (
     <article className="blog-article">
-      <h1>{"GPT-6.3 Astra 玩法大全：上线一周，网友把它玩坏了"}</h1>
+      <h1>{"GPT-6.3 Astra 有多离谱？12 个玩法看傻了"}</h1>
       <p className="blog-lead">
 能直接看视频、听声音的新模型，上线一周被网友玩出花。12 个最炸案例一次看齐。
       </p>

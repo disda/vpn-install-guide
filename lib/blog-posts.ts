@@ -11,7 +11,7 @@ export type BlogPost = {
 export const blogPosts: BlogPost[] = [
   {
     slug: "gpt-6-3-astra",
-    title: "GPT-6.3 Astra 玩法大全：上线一周，网友把它玩坏了",
+    title: "GPT-6.3 Astra 有多离谱？12 个玩法看傻了",
     date: "2026-12-18",
     excerpt:
       "能直接看视频、听声音的新模型，上线一周被网友玩出花：笔迹识字、眼睛读密码、马赛克破解、圆明园复原、听骰子、动作提示词，12 个最炸案例一次看齐。",
