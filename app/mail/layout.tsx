@@ -7,7 +7,7 @@ import "./mail.css";
 export const metadata: Metadata = {
   title: "邮箱取件工具 · 连接指南",
   description:
-    "微软邮箱令牌号在线取件：批量导入，一键取最新邮件并提取验证码。",
+    "微软邮箱令牌号在线取件：粘贴购买的整行信息，一键取最新邮件并提取验证码。",
   robots: { index: false, follow: false, nocache: true },
   referrer: "no-referrer",
 };

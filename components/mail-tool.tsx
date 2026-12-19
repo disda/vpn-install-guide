@@ -226,9 +226,11 @@ export function MailTool() {
             | Record<string, unknown>
             | undefined;
           const msg =
-            typeof inner?.error === "string"
-              ? inner.error
-              : typeof (json.data as Record<string, unknown>)?.message === "string"
+            json.error === "rate_limited"
+              ? "取件太频繁了，等一分钟再试"
+              : typeof inner?.error === "string"
+                ? inner.error
+                : typeof (json.data as Record<string, unknown>)?.message === "string"
                 ? String((json.data as Record<string, unknown>).message)
                 : "取件失败，令牌可能已失效，多重试几次";
           setView({ account, mailbox: box, state: "error", mails: [], message: msg });
