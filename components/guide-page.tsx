@@ -109,6 +109,9 @@ export function GuidePage({
             <Link className="header-help" href="/2fa">
               2FA 验证 <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
+            <Link className="header-help" href="/mail">
+              邮箱取件 <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
             <Link className="header-help" href="/text">
               长文本分享 <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
