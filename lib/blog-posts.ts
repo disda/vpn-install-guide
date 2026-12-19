@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "chatgpt-edu-shengqian",
+    title: "ChatGPT 额度不够用？5 招省下来，Plus 也能用爽",
+    date: "2026-12-19",
+    excerpt:
+      "额度合并后 Plus 两三天见底？搞懂什么扣额度、避开旧对话暗坑，关自动提升、默认 Instant、长对话断舍离，5 招把额度省下来。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "muse-jiaocheng",
     title: "Muse 教程：Meta 的 AI 管家有多能干？新手一次看懂",
     date: "2026-12-18",
