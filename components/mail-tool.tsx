@@ -102,13 +102,10 @@ function normalizeMails(data: unknown): MailItem[] {
     .filter((m) => m.subject !== "（无主题）" || m.body);
 }
 
-function remainingDays(acc: Account): number {
-  const days = Math.floor((Date.now() - acc.importedAt) / 86400000);
-  return Math.max(0, 90 - days);
-}
-
 export function MailTool() {
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [input, setInput] = useState("");
+  const [mailbox, setMailbox] = useState<"INBOX" | "Junk">("INBOX");
   const [sep, setSep] = useState("----");
   const [search, setSearch] = useState("");
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -151,6 +148,17 @@ export function MailTool() {
     [accounts, search],
   );
 
+  const saveAccounts = useCallback((parsed: Account[]) => {
+    setAccounts((prev) => {
+      const map = new Map(prev.map((a) => [a.email, a]));
+      for (const a of parsed) {
+        const old = map.get(a.email);
+        map.set(a.email, old ? { ...a, importedAt: old.importedAt } : a);
+      }
+      return [...map.values()];
+    });
+  }, []);
+
   const importText = useCallback(
     (text: string) => {
       const parsed = parseAccounts(text, sep || "----");
@@ -158,17 +166,10 @@ export function MailTool() {
         setNotice("没解析到账号，检查格式：邮箱----密码----client_id----refresh_token");
         return;
       }
-      setAccounts((prev) => {
-        const map = new Map(prev.map((a) => [a.email, a]));
-        for (const a of parsed) {
-          const old = map.get(a.email);
-          map.set(a.email, old ? { ...a, importedAt: old.importedAt } : a);
-        }
-        return [...map.values()];
-      });
+      saveAccounts(parsed);
       setNotice(`已导入 ${parsed.length} 个邮箱`);
     },
-    [sep],
+    [sep, saveAccounts],
   );
 
   const onFile = async (file: File | undefined) => {
@@ -199,8 +200,8 @@ export function MailTool() {
   };
 
   const openMailbox = useCallback(
-    async (account: Account, mailbox: "INBOX" | "Junk") => {
-      setView({ account, mailbox, state: "loading", mails: [] });
+    async (account: Account, box: "INBOX" | "Junk") => {
+      setView({ account, mailbox: box, state: "loading", mails: [] });
       setOpenMail(null);
       try {
         const res = await fetch("/api/mail-fetch", {
@@ -210,7 +211,7 @@ export function MailTool() {
             email: account.email,
             client_id: account.clientId,
             refresh_token: account.refreshToken,
-            mailbox,
+            mailbox: box,
             mode: "all",
           }),
         });
@@ -230,14 +231,14 @@ export function MailTool() {
               : typeof (json.data as Record<string, unknown>)?.message === "string"
                 ? String((json.data as Record<string, unknown>).message)
                 : "取件失败，令牌可能已失效，多重试几次";
-          setView({ account, mailbox, state: "error", mails: [], message: msg });
+          setView({ account, mailbox: box, state: "error", mails: [], message: msg });
           return;
         }
-        setView({ account, mailbox, state: "ok", mails });
+        setView({ account, mailbox: box, state: "ok", mails });
       } catch {
         setView({
           account,
-          mailbox,
+          mailbox: box,
           state: "error",
           mails: [],
           message: "请求失败，稍后重试",
@@ -247,12 +248,23 @@ export function MailTool() {
     [],
   );
 
+  const fetchFromInput = () => {
+    const parsed = parseAccounts(input, sep || "----");
+    if (!parsed.length) {
+      setNotice("格式不对：把购买的整行粘贴进来，邮箱----密码----client_id----refresh_token");
+      return;
+    }
+    saveAccounts(parsed);
+    setNotice("");
+    void openMailbox(parsed[0], mailbox);
+  };
+
   if (view) {
     return (
       <section className="mail-tool">
         <div className="mail-view-head">
           <button type="button" className="mail-btn" onClick={() => setView(null)}>
-            <ArrowLeft size={14} aria-hidden="true" /> 返回邮箱管理
+            <ArrowLeft size={14} aria-hidden="true" /> 返回
           </button>
           <button
             type="button"
@@ -261,6 +273,26 @@ export function MailTool() {
             onClick={() => void openMailbox(view.account, view.mailbox)}
           >
             <RefreshCw size={14} aria-hidden="true" /> 刷新邮件
+          </button>
+          <button
+            type="button"
+            className="mail-btn"
+            onClick={() =>
+              void openMailbox(
+                view.account,
+                view.mailbox === "INBOX" ? "Junk" : "INBOX",
+              )
+            }
+          >
+            {view.mailbox === "INBOX" ? (
+              <>
+                <Mail size={14} aria-hidden="true" /> 看垃圾箱
+              </>
+            ) : (
+              <>
+                <Inbox size={14} aria-hidden="true" /> 看收件箱
+              </>
+            )}
           </button>
         </div>
         <div className="mail-current">
@@ -280,56 +312,39 @@ export function MailTool() {
           {view.state === "loading" && <p className="mail-empty">取件中，稍等几秒…</p>}
           {view.state === "error" && <p className="mail-error">{view.message}</p>}
           {view.state === "ok" && view.mails.length === 0 && (
-            <p className="mail-empty">这个文件夹里没有邮件</p>
+            <p className="mail-empty">这个文件夹里没有邮件，换个文件夹看看</p>
           )}
-          {view.mails.length > 0 && (
-            <div className="mail-table-wrap">
-              <table className="mail-table">
-                <thead>
-                  <tr>
-                    <th>发件人</th>
-                    <th>主题</th>
-                    <th>验证码</th>
-                    <th>日期</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.mails.map((m, i) => (
-                    <tr key={i}>
-                      <td className="mail-sender">{m.sender || "—"}</td>
-                      <td>{m.subject}</td>
-                      <td>
-                        {m.code ? (
-                          <button
-                            type="button"
-                            className="mail-code"
-                            title="复制验证码"
-                            onClick={() => void copy(m.code!, `code:${i}`)}
-                          >
-                            {copied === `code:${i}` ? "已复制" : m.code}
-                          </button>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="mail-date">{m.date}</td>
-                      <td>
-                        <button
-                          type="button"
-                          className="mail-btn small"
-                          onClick={() => setOpenMail(m)}
-                        >
-                          <Eye size={14} aria-hidden="true" /> 查看
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {view.state === "ok" && (
+          <div className="mail-cards">
+            {view.mails.map((m, i) => (
+              <div className="mail-item" key={i}>
+                <div className="mail-item-main">
+                  <p className="mail-item-subject">{m.subject}</p>
+                  <p className="mail-item-meta">
+                    {m.sender}
+                    {m.date ? ` · ${m.date}` : ""}
+                  </p>
+                </div>
+                {m.code && (
+                  <button
+                    type="button"
+                    className="mail-code"
+                    title="复制验证码"
+                    onClick={() => void copy(m.code!, `code:${i}`)}
+                  >
+                    {copied === `code:${i}` ? "已复制" : m.code}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="mail-btn small"
+                  onClick={() => setOpenMail(m)}
+                >
+                  <Eye size={14} aria-hidden="true" /> 查看
+                </button>
+              </div>
+            ))}
+          </div>
+          {view.state === "ok" && view.mails.length > 0 && (
             <p className="mail-count">共 {view.mails.length} 条</p>
           )}
         </div>
@@ -338,11 +353,7 @@ export function MailTool() {
             <div className="mail-modal" onClick={(e) => e.stopPropagation()}>
               <div className="mail-modal-head">
                 <strong>{openMail.subject}</strong>
-                <button
-                  type="button"
-                  aria-label="关闭"
-                  onClick={() => setOpenMail(null)}
-                >
+                <button type="button" aria-label="关闭" onClick={() => setOpenMail(null)}>
                   <X size={16} aria-hidden="true" />
                 </button>
               </div>
@@ -369,8 +380,101 @@ export function MailTool() {
 
   return (
     <section className="mail-tool">
-      <div className="mail-card">
-        <h2>邮箱导入/导出管理</h2>
+      <div className="mail-card mail-hero-card">
+        <h2>粘贴邮箱信息，一键取件</h2>
+        <textarea
+          className="mail-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="把购买的整行粘贴到这里：邮箱----密码----client_id----refresh_token"
+          rows={3}
+          spellCheck={false}
+        />
+        <div className="mail-hero-actions">
+          <div className="mail-tabs" role="tablist" aria-label="邮箱文件夹">
+            <button
+              type="button"
+              className={mailbox === "INBOX" ? "active" : ""}
+              onClick={() => setMailbox("INBOX")}
+            >
+              <Inbox size={14} aria-hidden="true" /> 收件箱
+            </button>
+            <button
+              type="button"
+              className={mailbox === "Junk" ? "active" : ""}
+              onClick={() => setMailbox("Junk")}
+            >
+              <Mail size={14} aria-hidden="true" /> 垃圾箱
+            </button>
+          </div>
+          <button
+            type="button"
+            className="mail-btn primary mail-fetch-btn"
+            disabled={!input.trim()}
+            onClick={fetchFromInput}
+          >
+            <RefreshCw size={15} aria-hidden="true" /> 取最新邮件
+          </button>
+        </div>
+        {notice && <p className="mail-notice">{notice}</p>}
+        <p className="mail-note">
+          收不到验证码先切垃圾箱再取。账号只存在你的浏览器本地，下次打开不用重新粘贴。
+        </p>
+      </div>
+
+      {accounts.length > 0 && (
+        <div className="mail-card">
+          <h2>我的邮箱</h2>
+          <div className="mail-cards">
+            {filtered.map((acc) => (
+              <div className="mail-item" key={acc.email}>
+                <div className="mail-item-main">
+                  <p className="mail-item-subject">{acc.email}</p>
+                  <p className="mail-item-meta">
+                    密码 {acc.password}
+                    <button
+                      type="button"
+                      className="mail-copy"
+                      title="复制密码"
+                      onClick={() => void copy(acc.password, `p:${acc.email}`)}
+                    >
+                      <Copy size={13} aria-hidden="true" />
+                    </button>
+                    {copied === `p:${acc.email}` && <em>已复制</em>}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="mail-btn small"
+                  onClick={() => void openMailbox(acc, "INBOX")}
+                >
+                  <Inbox size={14} aria-hidden="true" /> 收件箱
+                </button>
+                <button
+                  type="button"
+                  className="mail-btn small"
+                  onClick={() => void openMailbox(acc, "Junk")}
+                >
+                  <Mail size={14} aria-hidden="true" /> 垃圾箱
+                </button>
+                <button
+                  type="button"
+                  className="mail-btn small danger"
+                  onClick={() =>
+                    setAccounts((prev) => prev.filter((a) => a.email !== acc.email))
+                  }
+                >
+                  删除
+                </button>
+              </div>
+            ))}
+          </div>
+          {filtered.length === 0 && <p className="mail-empty">没有匹配的邮箱</p>}
+        </div>
+      )}
+
+      <details className="mail-card mail-batch">
+        <summary>批量管理（多个邮箱时用）</summary>
         <div className="mail-import-grid">
           <label>
             分隔符
@@ -433,157 +537,33 @@ export function MailTool() {
             void onFile(e.dataTransfer.files?.[0]);
           }}
         >
-          或者将令牌号 txt 文本拖拽到此处上传（格式：邮箱----密码----client_id----refresh_token）
+          或者将令牌号 txt 文本拖拽到此处上传
         </div>
-        {notice && <p className="mail-notice">{notice}</p>}
-      </div>
-
-      <div className="mail-card">
-        <h2>邮箱账号列表</h2>
-        {filtered.length === 0 ? (
-          <p className="mail-empty">
-            {accounts.length ? "没有匹配的邮箱" : "暂无邮箱数据，先导入令牌号"}
-          </p>
-        ) : (
-          <div className="mail-table-wrap">
-            <table className="mail-table">
-              <thead>
-                <tr>
-                  <th>
-                    <input
-                      type="checkbox"
-                      aria-label="全选"
-                      checked={selected.size === filtered.length && filtered.length > 0}
-                      onChange={(e) =>
-                        setSelected(
-                          e.target.checked
-                            ? new Set(filtered.map((a) => a.email))
-                            : new Set(),
-                        )
-                      }
-                    />
-                  </th>
-                  <th>#</th>
-                  <th>邮箱</th>
-                  <th>密码</th>
-                  <th>客户ID</th>
-                  <th>令牌</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((acc, i) => (
-                  <tr key={acc.email}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        aria-label={`选择 ${acc.email}`}
-                        checked={selected.has(acc.email)}
-                        onChange={(e) =>
-                          setSelected((prev) => {
-                            const next = new Set(prev);
-                            if (e.target.checked) next.add(acc.email);
-                            else next.delete(acc.email);
-                            return next;
-                          })
-                        }
-                      />
-                    </td>
-                    <td>{i + 1}</td>
-                    <td>
-                      <span className="mail-cell">
-                        {acc.email}
-                        <button
-                          type="button"
-                          className="mail-copy"
-                          title="复制邮箱"
-                          onClick={() => void copy(acc.email, `e:${acc.email}`)}
-                        >
-                          <Copy size={13} aria-hidden="true" />
-                        </button>
-                        {copied === `e:${acc.email}` && <em>已复制</em>}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="mail-cell">
-                        {acc.password}
-                        <button
-                          type="button"
-                          className="mail-copy"
-                          title="复制密码"
-                          onClick={() => void copy(acc.password, `p:${acc.email}`)}
-                        >
-                          <Copy size={13} aria-hidden="true" />
-                        </button>
-                      </span>
-                    </td>
-                    <td>
-                      <span className="mail-cell mono">
-                        {acc.clientId.slice(0, 13)}…
-                        <button
-                          type="button"
-                          className="mail-copy"
-                          title="复制客户ID"
-                          onClick={() => void copy(acc.clientId, `c:${acc.email}`)}
-                        >
-                          <Copy size={13} aria-hidden="true" />
-                        </button>
-                      </span>
-                    </td>
-                    <td>
-                      <span className="mail-cell mono">
-                        {acc.refreshToken.slice(0, 18)}…
-                        <button
-                          type="button"
-                          className="mail-copy"
-                          title="复制令牌"
-                          onClick={() => void copy(acc.refreshToken, `t:${acc.email}`)}
-                        >
-                          <Copy size={13} aria-hidden="true" />
-                        </button>
-                        <span className="mail-days">剩余 {remainingDays(acc)} 天</span>
-                      </span>
-                    </td>
-                    <td>
-                      <span className="mail-ops">
-                        <button
-                          type="button"
-                          className="mail-btn small"
-                          onClick={() => void openMailbox(acc, "INBOX")}
-                        >
-                          <Inbox size={14} aria-hidden="true" /> 收件箱
-                        </button>
-                        <button
-                          type="button"
-                          className="mail-btn small"
-                          onClick={() => void openMailbox(acc, "Junk")}
-                        >
-                          <Mail size={14} aria-hidden="true" /> 垃圾箱
-                        </button>
-                        <button
-                          type="button"
-                          className="mail-btn small danger"
-                          onClick={() =>
-                            setAccounts((prev) =>
-                              prev.filter((a) => a.email !== acc.email),
-                            )
-                          }
-                        >
-                          删除
-                        </button>
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        {accounts.length > 0 && (
+          <div className="mail-check-list">
+            {filtered.map((acc) => (
+              <label key={acc.email}>
+                <input
+                  type="checkbox"
+                  checked={selected.has(acc.email)}
+                  onChange={(e) =>
+                    setSelected((prev) => {
+                      const next = new Set(prev);
+                      if (e.target.checked) next.add(acc.email);
+                      else next.delete(acc.email);
+                      return next;
+                    })
+                  }
+                />
+                {acc.email}
+              </label>
+            ))}
           </div>
         )}
-        <p className="mail-count">共 {filtered.length} 条</p>
-      </div>
+      </details>
 
       <p className="mail-tip">
-        温馨提示：账号只存在你的浏览器本地，清除浏览器缓存会导致数据丢失，记得导出备份。令牌剩余天数按导入日起 90 天估算，记得在到期前刷新。
+        温馨提示：账号只存在你的浏览器本地，清除浏览器缓存会导致数据丢失。取件失败多半是令牌过期或邮箱被锁，先去微软官网手动登录看状态，内部错误可以多重试几次。
       </p>
 
       {pasteOpen && (
