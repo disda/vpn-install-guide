@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "chatgpt-dot",
+    title: "ChatGPT dot 是什么？会主动干活的 AI 助理，Plus 已能用",
+    date: "2026-12-20",
+    excerpt:
+      "dot 有自己的云电脑，关机也在后台工作，还会主动提醒行程错误、免费景点、帮追回退款。Plus 已包含不用额外付费，附开启方法和翻车提醒。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "skydive",
     title: "Skydive 来了：说话就能让 ChatGPT 操作你的电脑，Plus 免费试",
     date: "2026-12-20",
