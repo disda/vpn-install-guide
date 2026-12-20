@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "youxiang-qujian",
+    title: "Outlook 令牌号怎么收验证码？取件+避坑一次讲清",
+    date: "2026-12-20",
+    excerpt:
+      "买了令牌号收不到验证码？搞懂四段格式、垃圾箱取件、失效排查，附免费在线取件页，1 分钟收到验证码。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "chatgpt-edu-shengqian",
     title: "ChatGPT 额度不够用？5 招省下来，Plus 也能用爽",
     date: "2026-12-19",
