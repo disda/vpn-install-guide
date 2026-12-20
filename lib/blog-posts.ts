@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "skydive",
+    title: "Skydive 来了：说话就能让 ChatGPT 操作你的电脑，Plus 免费试",
+    date: "2026-12-20",
+    excerpt:
+      "OpenAI Skydive 实测：语音指挥电脑剪视频、处理表格邮件，速度像真人。Plus 每周免费试 1 小时到 1 月 2 日，附开启方法和额度真相。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "youxiang-qujian",
     title: "Outlook 令牌号怎么收验证码？取件+避坑一次讲清",
     date: "2026-12-20",
