@@ -3,12 +3,19 @@ import {
   normalizeSubClient,
   subResponseHeaders,
 } from "@/lib/sub-proxy";
-import { getSubLink } from "@/lib/sub-store";
+import { getSubGrant, getSubLink } from "@/lib/sub-store";
 
 // 订阅统一拉取入口：/sub/<别名>/mihomo 与 /sub/<别名>/shadowrocket。
-// 别名对应的上游地址在后台 /sub-admin 配置（存 D1），上游变更只改后台，
-// 这条稳定链接不变。服务端抓上游并原样返回，响应不缓存。
+// 别名分两种：账号池直达链接（后台配置上游，链接不变），以及发给用户的
+// 带有效期链接（绑定一个池账号，过期或停用直接拦截）。
 export const dynamic = "force-dynamic";
+
+function plain(status: number, text: string) {
+  return new Response(text, {
+    status,
+    headers: { "cache-control": "no-store" },
+  });
+}
 
 export async function GET(
   req: Request,
@@ -16,18 +23,28 @@ export async function GET(
 ) {
   const { key, client: clientParam } = await params;
   const client = normalizeSubClient(clientParam);
-  const link = client ? await getSubLink(key).catch(() => null) : null;
+  if (!client) return plain(404, "not found");
+
+  const grant = await getSubGrant(key).catch(() => null);
+  let accountKey = key;
+  let expireOverrideMs: number | undefined;
+  if (grant) {
+    if (grant.disabled) return plain(403, "subscription disabled");
+    if (Date.now() >= grant.expiresAt)
+      return plain(403, "subscription expired");
+    accountKey = grant.accountKey;
+    expireOverrideMs = grant.expiresAt;
+  }
+
+  const link = await getSubLink(accountKey).catch(() => null);
   const upstream = link
     ? client === "mihomo"
       ? link.mihomoUrl
       : link.shadowrocketUrl
     : "";
-  if (!upstream || !isValidUpstreamUrl(upstream)) {
-    return new Response("not found", {
-      status: 404,
-      headers: { "cache-control": "no-store" },
-    });
-  }
+  if (!upstream || !isValidUpstreamUrl(upstream))
+    return plain(404, "not found");
+
   try {
     const res = await fetch(upstream, {
       headers: {
@@ -37,20 +54,12 @@ export async function GET(
       },
       signal: AbortSignal.timeout(30000),
     });
-    if (!res.ok) {
-      return new Response("upstream error", {
-        status: 502,
-        headers: { "cache-control": "no-store" },
-      });
-    }
+    if (!res.ok) return plain(502, "upstream error");
     return new Response(res.body, {
       status: 200,
-      headers: subResponseHeaders(res.headers),
+      headers: subResponseHeaders(res.headers, expireOverrideMs),
     });
   } catch {
-    return new Response("upstream unreachable", {
-      status: 502,
-      headers: { "cache-control": "no-store" },
-    });
+    return plain(502, "upstream unreachable");
   }
 }

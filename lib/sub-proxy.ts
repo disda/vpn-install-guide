@@ -43,11 +43,25 @@ const PASSTHROUGH_HEADERS = [
   "content-disposition",
 ] as const;
 
-export function subResponseHeaders(upstream: Headers): Headers {
+export function subResponseHeaders(
+  upstream: Headers,
+  expireOverrideMs?: number,
+): Headers {
   const headers = new Headers();
   for (const name of PASSTHROUGH_HEADERS) {
     const value = upstream.get(name);
     if (value) headers.set(name, value);
+  }
+  // 用户链接把客户端显示的到期时间换成链接自身的到期时间，而不是上游账号的。
+  if (expireOverrideMs) {
+    const expireSeconds = Math.floor(expireOverrideMs / 1000);
+    const userinfo = headers.get("subscription-userinfo");
+    headers.set(
+      "subscription-userinfo",
+      userinfo
+        ? userinfo.replace(/expire=\d+/, `expire=${expireSeconds}`)
+        : `upload=0; download=0; total=0; expire=${expireSeconds}`,
+    );
   }
   if (!headers.has("content-type"))
     headers.set("content-type", "text/plain; charset=utf-8");
