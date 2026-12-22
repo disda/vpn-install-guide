@@ -74,7 +74,7 @@ const CSS = `
 .sa-bar{height:6px;border-radius:3px;background:#ececea;overflow:hidden;margin-top:9px}
 .sa-bar i{display:block;height:100%;background:#4a7d55}
 .sa-poolrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid #e7e7e3;border-radius:6px;margin-top:8px;background:#fff;font-size:13px}
-.sa-grant{border:1px solid #e3e3df;border-radius:8px;padding:17px 18px;margin-top:14px;background:#fff}
+.sa-grant{border:1px solid #e3e3df;border-radius:8px;padding:13px 16px;margin-top:10px;background:#fff}
 .sa-notice{background:#f4f8f4;border:1px solid #d4e2d4;color:#2f5c38;border-radius:6px;padding:12px 15px;font-size:13.5px;margin-top:16px;line-height:1.75}
 .sa-error{background:#faf1f0;border:1px solid #ecc9c4;color:#a33327;border-radius:6px;padding:12px 15px;font-size:13.5px;margin-top:16px}
 .sa-details{margin-top:14px}
@@ -149,6 +149,7 @@ export function SubAdmin() {
   const [customDate, setCustomDate] = useState("");
   const [created, setCreated] = useState<SubGrant | null>(null);
   const [copied, setCopied] = useState("");
+  const [editingKey, setEditingKey] = useState<string | null>(null);
   const [newLabel, setNewLabel] = useState("");
   const [newMihomo, setNewMihomo] = useState("");
   const [newShadowrocket, setNewShadowrocket] = useState("");
@@ -561,91 +562,42 @@ export function SubAdmin() {
           return (
             <article className="sa-grant" key={grant.key}>
               <div className="sa-row" style={{ justifyContent: "space-between" }}>
-                <b>{grant.label || grant.key}</b>
-                <span className={`sa-badge ${status.cls}`}>{status.text}</span>
+                <span className="sa-row" style={{ gap: 8 }}>
+                  <b style={{ fontSize: 15 }}>{grant.label || grant.key}</b>
+                  <span className={`sa-badge ${status.cls}`}>{status.text}</span>
+                </span>
+                <span
+                  style={{
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color:
+                      daysLeft <= 0
+                        ? "#a33327"
+                        : daysLeft <= 7
+                          ? "#8a5a12"
+                          : "#1c1c1a",
+                  }}
+                >
+                  {formatDate(grant.expiresAt)} 到期
+                  {daysLeft > 0 ? ` · 还剩 ${daysLeft} 天` : " · 已到期"}
+                </span>
               </div>
-              <p className="sa-sub" style={{ marginTop: 7 }}>
-                账号 {grant.accountLabel} · {formatDate(grant.createdAt)} 生成
+              <p className="sa-sub" style={{ marginTop: 4 }}>
+                {grant.accountLabel} · {formatDate(grant.createdAt)} 生成
+                {grant.note ? ` · ${grant.note}` : ""}
               </p>
-              <p
-                style={{
-                  margin: "9px 0 0",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: daysLeft <= 0 ? "#b91c1c" : daysLeft <= 7 ? "#b45309" : "#171a21",
-                }}
-              >
-                到期时间：{formatDateTime(grant.expiresAt)}
-                {daysLeft > 0 ? `（还剩 ${daysLeft} 天）` : "（已到期）"}
-              </p>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))",
-                  gap: 8,
-                  marginTop: 12,
-                  alignItems: "end",
-                }}
-              >
-                <div>
-                  <label className="sa-label" style={{ marginTop: 0 }}>
-                    备注名
-                  </label>
-                  <input
-                    className="sa-input"
-                    value={grantDrafts[grant.key]?.label ?? grant.label}
-                    placeholder="给这个用户起个名"
-                    onChange={(event) =>
-                      setGrantDrafts({
-                        ...grantDrafts,
-                        [grant.key]: {
-                          label: event.target.value,
-                          note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
-                        },
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="sa-label" style={{ marginTop: 0 }}>
-                    备注
-                  </label>
-                  <input
-                    className="sa-input"
-                    value={grantDrafts[grant.key]?.note ?? grant.note ?? ""}
-                    placeholder="如：微信 xxx / 已付费 / 到期提醒"
-                    onChange={(event) =>
-                      setGrantDrafts({
-                        ...grantDrafts,
-                        [grant.key]: {
-                          label: grantDrafts[grant.key]?.label ?? grant.label,
-                          note: event.target.value,
-                        },
-                      })
-                    }
-                  />
-                </div>
+              <div className="sa-row" style={{ marginTop: 10 }}>
                 <button
                   type="button"
                   className="sa-ghost"
-                  disabled={busy}
                   onClick={() =>
-                    void run(async () => {
-                      await post({
-                        action: "update-grant-note",
-                        key: grant.key,
-                        label: grantDrafts[grant.key]?.label ?? grant.label,
-                        note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
-                      });
-                      setNotice("备注已保存。");
-                      await load(token);
-                    })
+                    void copy(
+                      `Mihomo：${stableUrl(grant.key, "mihomo")}\n小火箭：${stableUrl(grant.key, "shadowrocket")}`,
+                    )
                   }
                 >
-                  保存备注
+                  一键复制两个
                 </button>
-              </div>
-              <div className="sa-row" style={{ marginTop: 9 }}>
                 <button
                   type="button"
                   className="sa-ghost"
@@ -660,69 +612,173 @@ export function SubAdmin() {
                 >
                   复制小火箭
                 </button>
-                <span className="sa-link">{stableUrl(grant.key, "mihomo")}</span>
-              </div>
-              <div className="sa-row" style={{ marginTop: 12 }}>
-                <span style={{ fontSize: 13, color: "#6b7280" }}>延期：</span>
-                {MONTH_OPTIONS.map((option) => (
-                  <button
-                    key={option.months}
-                    type="button"
-                    className="sa-ghost"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(async () => {
-                        await post({
-                          action: "extend-grant",
-                          key: grant.key,
-                          months: option.months,
-                        });
-                        setNotice(
-                          `已延期 ${option.label}，链接不变。`,
-                        );
-                        await load(token);
-                      })
-                    }
-                  >
-                    +{option.label}
-                  </button>
-                ))}
+                <span style={{ flex: 1 }} />
                 <button
                   type="button"
                   className="sa-ghost"
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      await post({ action: "toggle-grant", key: grant.key });
-                      await load(token);
-                    })
-                  }
-                >
-                  {grant.disabled ? "启用" : "停用"}
-                </button>
-                <button
-                  type="button"
-                  className="sa-danger"
-                  disabled={busy}
                   onClick={() => {
-                    if (!window.confirm("删除这条用户链接？用户端会立即失效。"))
-                      return;
-                    void run(async () => {
-                      const res = await fetch(
-                        `/api/sub-admin?grant=${encodeURIComponent(grant.key)}`,
-                        {
-                          method: "DELETE",
-                          headers: { Authorization: `Bearer ${token}` },
-                        },
-                      );
-                      if (!res.ok) throw new Error("删除失败");
-                      await load(token);
+                    setGrantDrafts({
+                      ...grantDrafts,
+                      [grant.key]: { label: grant.label, note: grant.note ?? "" },
                     });
+                    setEditingKey(editingKey === grant.key ? null : grant.key);
                   }}
                 >
-                  删除
+                  {editingKey === grant.key ? "收起" : "编辑"}
                 </button>
               </div>
+              {editingKey === grant.key && (
+                <div
+                  style={{
+                    borderTop: "1px solid #ececea",
+                    marginTop: 13,
+                    paddingTop: 13,
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))",
+                      gap: 8,
+                      alignItems: "end",
+                    }}
+                  >
+                    <div>
+                      <label className="sa-label" style={{ marginTop: 0 }}>
+                        备注名
+                      </label>
+                      <input
+                        className="sa-input"
+                        value={grantDrafts[grant.key]?.label ?? grant.label}
+                        placeholder="给这个用户起个名"
+                        onChange={(event) =>
+                          setGrantDrafts({
+                            ...grantDrafts,
+                            [grant.key]: {
+                              label: event.target.value,
+                              note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="sa-label" style={{ marginTop: 0 }}>
+                        备注
+                      </label>
+                      <input
+                        className="sa-input"
+                        value={grantDrafts[grant.key]?.note ?? grant.note ?? ""}
+                        placeholder="如：微信 xxx / 已付费 / 到期提醒"
+                        onChange={(event) =>
+                          setGrantDrafts({
+                            ...grantDrafts,
+                            [grant.key]: {
+                              label: grantDrafts[grant.key]?.label ?? grant.label,
+                              note: event.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                    <span className="sa-row">
+                      <button
+                        type="button"
+                        className="sa-btn"
+                        style={{ padding: "8px 16px", fontSize: 13.5 }}
+                        disabled={busy}
+                        onClick={() =>
+                          void run(async () => {
+                            await post({
+                              action: "update-grant-note",
+                              key: grant.key,
+                              label: grantDrafts[grant.key]?.label ?? grant.label,
+                              note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
+                            });
+                            setEditingKey(null);
+                            setNotice("备注已保存。");
+                            await load(token);
+                          })
+                        }
+                      >
+                        保存
+                      </button>
+                      <button
+                        type="button"
+                        className="sa-ghost"
+                        onClick={() => setEditingKey(null)}
+                      >
+                        取消
+                      </button>
+                    </span>
+                  </div>
+                  <p className="sa-sub" style={{ marginTop: 12 }}>
+                    到期时间：{formatDateTime(grant.expiresAt)} · 链接{" "}
+                    <span className="sa-link">{grant.key}</span>
+                  </p>
+                  <div className="sa-row" style={{ marginTop: 10 }}>
+                    <span style={{ fontSize: 13, color: "#6f6f6a" }}>延期：</span>
+                    {MONTH_OPTIONS.map((option) => (
+                      <button
+                        key={option.months}
+                        type="button"
+                        className="sa-ghost"
+                        disabled={busy}
+                        onClick={() =>
+                          void run(async () => {
+                            await post({
+                              action: "extend-grant",
+                              key: grant.key,
+                              months: option.months,
+                            });
+                            setNotice(`已延期 ${option.label}，链接不变。`);
+                            await load(token);
+                          })
+                        }
+                      >
+                        +{option.label}
+                      </button>
+                    ))}
+                    <span style={{ flex: 1 }} />
+                    <button
+                      type="button"
+                      className="sa-ghost"
+                      disabled={busy}
+                      onClick={() =>
+                        void run(async () => {
+                          await post({ action: "toggle-grant", key: grant.key });
+                          await load(token);
+                        })
+                      }
+                    >
+                      {grant.disabled ? "启用" : "停用"}
+                    </button>
+                    <button
+                      type="button"
+                      className="sa-danger"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!window.confirm("删除这条用户链接？用户端会立即失效。"))
+                          return;
+                        void run(async () => {
+                          const res = await fetch(
+                            `/api/sub-admin?grant=${encodeURIComponent(grant.key)}`,
+                            {
+                              method: "DELETE",
+                              headers: { Authorization: `Bearer ${token}` },
+                            },
+                          );
+                          if (!res.ok) throw new Error("删除失败");
+                          setEditingKey(null);
+                          await load(token);
+                        });
+                      }}
+                    >
+                      删除
+                    </button>
+                  </div>
+                </div>
+              )}
             </article>
           );
         })}
