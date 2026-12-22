@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { pickAccount, remainingTraffic } from "@/lib/sub-pool";
+import {
+  isPermanentGrant,
+  pickAccount,
+  remainingTraffic,
+} from "@/lib/sub-pool";
 
 type SubLink = {
   key: string;
@@ -146,6 +150,7 @@ export function SubAdmin() {
   >({});
   const [grantMonths, setGrantMonths] = useState(1);
   const [customExpiry, setCustomExpiry] = useState(false);
+  const [permanent, setPermanent] = useState(false);
   const [customDate, setCustomDate] = useState("");
   const [created, setCreated] = useState<SubGrant | null>(null);
   const [copied, setCopied] = useState("");
@@ -232,6 +237,7 @@ export function SubAdmin() {
     setGrantLabel("");
     setGrantNote("");
     setCustomExpiry(false);
+    setPermanent(false);
     setCustomDate("");
     setGrantMonths(1);
     setCopied("");
@@ -361,9 +367,14 @@ export function SubAdmin() {
             <button
               key={option.months}
               type="button"
-              className={!customExpiry && grantMonths === option.months ? "on" : ""}
+              className={
+                !customExpiry && !permanent && grantMonths === option.months
+                  ? "on"
+                  : ""
+              }
               onClick={() => {
                 setCustomExpiry(false);
+                setPermanent(false);
                 setGrantMonths(option.months);
               }}
             >
@@ -373,9 +384,22 @@ export function SubAdmin() {
           <button
             type="button"
             className={customExpiry ? "on" : ""}
-            onClick={() => setCustomExpiry(true)}
+            onClick={() => {
+              setCustomExpiry(true);
+              setPermanent(false);
+            }}
           >
             自定义到期
+          </button>
+          <button
+            type="button"
+            className={permanent ? "on" : ""}
+            onClick={() => {
+              setPermanent(true);
+              setCustomExpiry(false);
+            }}
+          >
+            永不过期
           </button>
         </div>
         {customExpiry && (
@@ -427,7 +451,8 @@ export function SubAdmin() {
                 label: grantLabel,
                 note: grantNote,
                 months: grantMonths,
-                ...(expiresAt ? { expiresAt } : {}),
+                ...(permanent ? { permanent: true } : {}),
+                ...(!permanent && expiresAt ? { expiresAt } : {}),
               });
               setCreated(data.grant as SubGrant);
               resetGenerateForm();
@@ -449,8 +474,10 @@ export function SubAdmin() {
               <h3>链接已生成</h3>
               <p className="sa-sub">
                 「{created.label || created.key}」· 分配账号{" "}
-                {created.accountLabel} · {formatDateTime(created.expiresAt)}{" "}
-                到期
+                {created.accountLabel} ·{" "}
+                {isPermanentGrant(created.expiresAt)
+                  ? "永不过期"
+                  : `${formatDateTime(created.expiresAt)} 到期`}
               </p>
               <div className="sa-linkbox">
                 <b>Mihomo</b>
@@ -578,8 +605,11 @@ export function SubAdmin() {
                           : "#1c1c1a",
                   }}
                 >
-                  {formatDate(grant.expiresAt)} 到期
-                  {daysLeft > 0 ? ` · 还剩 ${daysLeft} 天` : " · 已到期"}
+                  {isPermanentGrant(grant.expiresAt)
+                    ? "永不过期"
+                    : `${formatDate(grant.expiresAt)} 到期${
+                        daysLeft > 0 ? ` · 还剩 ${daysLeft} 天` : " · 已到期"
+                      }`}
                 </span>
               </div>
               <p className="sa-sub" style={{ marginTop: 4 }}>
@@ -713,7 +743,11 @@ export function SubAdmin() {
                     </span>
                   </div>
                   <p className="sa-sub" style={{ marginTop: 12 }}>
-                    到期时间：{formatDateTime(grant.expiresAt)} · 链接{" "}
+                    到期时间：
+                    {isPermanentGrant(grant.expiresAt)
+                      ? "永不过期"
+                      : formatDateTime(grant.expiresAt)}{" "}
+                    · 链接{" "}
                     <span className="sa-link">{grant.key}</span>
                   </p>
                   <div className="sa-row" style={{ marginTop: 10 }}>

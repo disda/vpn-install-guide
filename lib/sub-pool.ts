@@ -69,3 +69,10 @@ export function addMonths(fromMs: number, months: number): number {
   date.setDate(Math.min(day, lastDay));
   return date.getTime();
 }
+
+/** 永不过期链接的到期时间戳（9999-12-31），代理校验恒通过。 */
+export const PERMANENT_EXPIRES_AT = 253402300799999;
+
+export function isPermanentGrant(expiresAt: number): boolean {
+  return expiresAt >= PERMANENT_EXPIRES_AT;
+}

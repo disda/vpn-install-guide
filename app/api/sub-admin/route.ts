@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { isValidSubKey, isValidUpstreamUrl } from "@/lib/sub-proxy";
-import { addMonths, isValidGrantMonths, pickAccount } from "@/lib/sub-pool";
+import {
+  addMonths,
+  isValidGrantMonths,
+  PERMANENT_EXPIRES_AT,
+  pickAccount,
+} from "@/lib/sub-pool";
 import {
   createSubGrant,
   deleteSubGrant,
@@ -64,11 +69,14 @@ export async function POST(req: Request) {
 
   if (action === "create-grant") {
     const label = String(body.label ?? "").trim().slice(0, 100);
-    // 有效期二选一：预设月数（1/3/6/12），或自定义到期时间戳 expiresAt。
+    // 有效期三选一：预设月数（1/3/6/12）、自定义到期时间戳 expiresAt、永不过期 permanent。
+    const permanent = body.permanent === true;
     const customExpiresAt = Number(body.expiresAt);
     const months = Number(body.months);
     const useCustom = Number.isFinite(customExpiresAt) && customExpiresAt > 0;
-    if (useCustom) {
+    if (permanent) {
+      // 永不过期，不校验月数与自定义日期
+    } else if (useCustom) {
       const maxExpiresAt = addMonths(Date.now(), 60);
       if (customExpiresAt <= Date.now() || customExpiresAt > maxExpiresAt)
         return json({ error: "到期时间须在未来 5 年内" }, 400);
@@ -83,15 +91,17 @@ export async function POST(req: Request) {
     const account = pickAccount(accounts);
     if (!account) return json({ error: "账号池是空的，先添加上游账号" }, 400);
     const key = `${slugify(label)}-${randomSuffix()}`;
-    const expiresAt = useCustom
-      ? customExpiresAt
-      : addMonths(Date.now(), months);
+    const expiresAt = permanent
+      ? PERMANENT_EXPIRES_AT
+      : useCustom
+        ? customExpiresAt
+        : addMonths(Date.now(), months);
     await createSubGrant({
       key,
       label,
       note: String(body.note ?? "").trim().slice(0, 500),
       accountKey: account.key,
-      months: useCustom ? 0 : months,
+      months: permanent || useCustom ? 0 : months,
       expiresAt,
     });
     return json({
@@ -102,7 +112,7 @@ export async function POST(req: Request) {
         note: String(body.note ?? "").trim().slice(0, 500),
         accountKey: account.key,
         accountLabel: account.label,
-        months: useCustom ? 0 : months,
+        months: permanent || useCustom ? 0 : months,
         expiresAt,
       },
     });

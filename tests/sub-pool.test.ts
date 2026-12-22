@@ -74,3 +74,16 @@ test("用户链接把客户端到期时间换成链接到期时间", () => {
   assert.match(headers.get("subscription-userinfo") ?? "", /expire=1798000000/);
   assert.match(headers.get("subscription-userinfo") ?? "", /total=3/);
 });
+
+test("永不过期链接不覆盖客户端到期显示", async () => {
+  const { isPermanentGrant, PERMANENT_EXPIRES_AT } = await import(
+    "../lib/sub-pool"
+  );
+  assert.equal(isPermanentGrant(PERMANENT_EXPIRES_AT), true);
+  assert.equal(isPermanentGrant(Date.now()), false);
+  const upstream = new Headers({
+    "subscription-userinfo": "upload=1; download=2; total=3; expire=1806624030",
+  });
+  const headers = subResponseHeaders(upstream, PERMANENT_EXPIRES_AT);
+  assert.match(headers.get("subscription-userinfo") ?? "", /expire=1806624030/);
+});

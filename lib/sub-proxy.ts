@@ -53,7 +53,8 @@ export function subResponseHeaders(
     if (value) headers.set(name, value);
   }
   // 用户链接把客户端显示的到期时间换成链接自身的到期时间，而不是上游账号的。
-  if (expireOverrideMs) {
+  // 永不过期链接（9999 年）不覆盖，避免客户端显示离谱日期。
+  if (expireOverrideMs && expireOverrideMs < 4102444800000) {
     const expireSeconds = Math.floor(expireOverrideMs / 1000);
     const userinfo = headers.get("subscription-userinfo");
     headers.set(
