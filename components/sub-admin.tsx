@@ -79,6 +79,11 @@ const CSS = `
 .sa-error{background:#faf1f0;border:1px solid #ecc9c4;color:#a33327;border-radius:6px;padding:12px 15px;font-size:13.5px;margin-top:16px}
 .sa-details{margin-top:14px}
 .sa-details summary{cursor:pointer;font-size:13px;color:#3d3d39}
+.sa-overlay{position:fixed;inset:0;background:rgba(28,28,26,.45);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.sa-modal{background:#fff;border-radius:10px;max-width:560px;width:100%;padding:24px;box-shadow:0 18px 50px rgba(0,0,0,.22);max-height:88vh;overflow:auto}
+.sa-modal h3{margin:0 0 6px;font-size:17px;font-weight:650}
+.sa-modal .sa-linkbox{border:1px solid #e3e3df;border-radius:6px;padding:10px 12px;margin-top:10px;background:#fbfbfa}
+.sa-modal .sa-linkbox b{display:block;font-size:12.5px;color:#6f6f6a;margin-bottom:4px;font-weight:600}
 .sa-login{max-width:420px;margin:9vh auto 0;padding:0 18px}
 @media(max-width:640px){.sa-wrap{padding:24px 14px 64px}.sa-card{padding:17px 15px}.sa-btn{width:100%}.sa-tabs{gap:18px}}
 `;
@@ -143,6 +148,7 @@ export function SubAdmin() {
   const [customExpiry, setCustomExpiry] = useState(false);
   const [customDate, setCustomDate] = useState("");
   const [created, setCreated] = useState<SubGrant | null>(null);
+  const [copied, setCopied] = useState("");
   const [newLabel, setNewLabel] = useState("");
   const [newMihomo, setNewMihomo] = useState("");
   const [newShadowrocket, setNewShadowrocket] = useState("");
@@ -221,9 +227,19 @@ export function SubAdmin() {
     }
   }
 
-  async function copy(text: string) {
+  function resetGenerateForm() {
+    setGrantLabel("");
+    setGrantNote("");
+    setCustomExpiry(false);
+    setCustomDate("");
+    setGrantMonths(1);
+    setCopied("");
+  }
+
+  async function copy(text: string, which = "") {
     try {
       await navigator.clipboard.writeText(text);
+      setCopied(which);
       setNotice("链接已复制。");
     } catch {
       setNotice("复制失败，请长按链接手动复制。");
@@ -413,8 +429,7 @@ export function SubAdmin() {
                 ...(expiresAt ? { expiresAt } : {}),
               });
               setCreated(data.grant as SubGrant);
-              setGrantLabel("");
-              setGrantNote("");
+              resetGenerateForm();
               setNotice("");
               await load(token);
             })
@@ -423,32 +438,88 @@ export function SubAdmin() {
           随机生成链接
         </button>
         {created && (
-          <div className="sa-notice">
-            已生成「{created.label || created.key}」，分配账号{" "}
-            {created.accountLabel}，{formatDate(created.expiresAt)} 到期。
-            <div className="sa-row" style={{ marginTop: 8 }}>
-              <button
-                type="button"
-                className="sa-ghost"
-                onClick={() => void copy(stableUrl(created.key, "mihomo"))}
+          <div className="sa-overlay" onClick={() => setCreated(null)}>
+            <div
+              className="sa-modal"
+              role="dialog"
+              aria-modal="true"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h3>链接已生成</h3>
+              <p className="sa-sub">
+                「{created.label || created.key}」· 分配账号{" "}
+                {created.accountLabel} · {formatDateTime(created.expiresAt)}{" "}
+                到期
+              </p>
+              <div className="sa-linkbox">
+                <b>Mihomo</b>
+                <span className="sa-link">
+                  {stableUrl(created.key, "mihomo")}
+                </span>
+              </div>
+              <div className="sa-linkbox">
+                <b>小火箭</b>
+                <span className="sa-link">
+                  {stableUrl(created.key, "shadowrocket")}
+                </span>
+              </div>
+              <div className="sa-row" style={{ marginTop: 18 }}>
+                <button
+                  type="button"
+                  className="sa-btn"
+                  onClick={() =>
+                    void copy(
+                      `Mihomo：${stableUrl(created.key, "mihomo")}\n小火箭：${stableUrl(created.key, "shadowrocket")}`,
+                      "both",
+                    )
+                  }
+                >
+                  {copied === "both" ? "已复制两个地址" : "一键复制两个地址"}
+                </button>
+                <button
+                  type="button"
+                  className="sa-ghost"
+                  onClick={() =>
+                    void copy(stableUrl(created.key, "mihomo"), "mihomo")
+                  }
+                >
+                  {copied === "mihomo" ? "已复制" : "复制 Mihomo"}
+                </button>
+                <button
+                  type="button"
+                  className="sa-ghost"
+                  onClick={() =>
+                    void copy(
+                      stableUrl(created.key, "shadowrocket"),
+                      "shadowrocket",
+                    )
+                  }
+                >
+                  {copied === "shadowrocket" ? "已复制" : "复制小火箭"}
+                </button>
+              </div>
+              <div
+                className="sa-row"
+                style={{ marginTop: 14, justifyContent: "space-between" }}
               >
-                复制 Mihomo 链接
-              </button>
-              <span className="sa-link">{stableUrl(created.key, "mihomo")}</span>
-            </div>
-            <div className="sa-row" style={{ marginTop: 6 }}>
-              <button
-                type="button"
-                className="sa-ghost"
-                onClick={() =>
-                  void copy(stableUrl(created.key, "shadowrocket"))
-                }
-              >
-                复制小火箭链接
-              </button>
-              <span className="sa-link">
-                {stableUrl(created.key, "shadowrocket")}
-              </span>
+                <button
+                  type="button"
+                  className="sa-ghost"
+                  onClick={() => {
+                    setCreated(null);
+                    resetGenerateForm();
+                  }}
+                >
+                  再生成一条
+                </button>
+                <button
+                  type="button"
+                  className="sa-ghost"
+                  onClick={() => setCreated(null)}
+                >
+                  关闭
+                </button>
+              </div>
             </div>
           </div>
         )}
