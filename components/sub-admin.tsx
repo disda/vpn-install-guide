@@ -17,6 +17,7 @@ type SubLink = {
 type SubGrant = {
   key: string;
   label: string;
+  note: string;
   accountKey: string;
   accountLabel: string;
   months: number;
@@ -95,6 +96,17 @@ function formatDate(ms: number): string {
   }).format(ms);
 }
 
+function formatDateTime(ms: number): string {
+  return new Intl.DateTimeFormat("zh-CN", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(ms);
+}
+
 function grantStatus(
   grant: SubGrant,
   now: number,
@@ -116,6 +128,11 @@ export function SubAdmin() {
   const [now, setNow] = useState(0);
   const [drafts, setDrafts] = useState<Record<string, SubLink>>({});
   const [grantLabel, setGrantLabel] = useState("");
+  const [grantNote, setGrantNote] = useState("");
+  const [grantSearch, setGrantSearch] = useState("");
+  const [grantDrafts, setGrantDrafts] = useState<
+    Record<string, { label: string; note: string }>
+  >({});
   const [grantMonths, setGrantMonths] = useState(1);
   const [customExpiry, setCustomExpiry] = useState(false);
   const [customDate, setCustomDate] = useState("");
@@ -138,6 +155,14 @@ export function SubAdmin() {
     setNow(Date.now());
     setLinks(data.links);
     setGrants(data.grants);
+    setGrantDrafts(
+      Object.fromEntries(
+        data.grants.map((grant) => [
+          grant.key,
+          { label: grant.label, note: grant.note ?? "" },
+        ]),
+      ),
+    );
     setDrafts(Object.fromEntries(data.links.map((link) => [link.key, link])));
     sessionStorage.setItem(TOKEN_STORAGE_KEY, value);
   }, []);
@@ -275,6 +300,13 @@ export function SubAdmin() {
           onChange={(event) => setGrantLabel(event.target.value)}
           placeholder="如：张三 / someone@example.com"
         />
+        <label className="sa-label">备注（可选）</label>
+        <input
+          className="sa-input"
+          value={grantNote}
+          onChange={(event) => setGrantNote(event.target.value)}
+          placeholder="如：微信 xxx / 已付 3 个月 / 朋友介绍"
+        />
         <label className="sa-label">有效期</label>
         <div className="sa-seg">
           {MONTH_OPTIONS.map((option) => (
@@ -345,11 +377,13 @@ export function SubAdmin() {
               const data = await post({
                 action: "create-grant",
                 label: grantLabel,
+                note: grantNote,
                 months: grantMonths,
                 ...(expiresAt ? { expiresAt } : {}),
               });
               setCreated(data.grant as SubGrant);
               setGrantLabel("");
+              setGrantNote("");
               setNotice("");
               await load(token);
             })
@@ -392,14 +426,30 @@ export function SubAdmin() {
       <section className="sa-card">
         <h2>用户链接</h2>
         <p className="sa-sub">
-          过期或停用后，用户端更新订阅会被拦截；延期后同一条链接恢复可用。
+          所有生成的链接都在这里有记录。过期或停用后，用户端更新订阅会被拦截；延期后同一条链接恢复可用。
         </p>
+        <input
+          className="sa-input"
+          style={{ marginTop: 14 }}
+          value={grantSearch}
+          onChange={(event) => setGrantSearch(event.target.value)}
+          placeholder="搜索备注名 / 备注 / 账号 / 链接"
+        />
         {grants.length === 0 && (
           <p className="sa-sub" style={{ marginTop: 14 }}>
             还没有用户链接，在上面生成第一条。
           </p>
         )}
-        {grants.map((grant) => {
+        {grants
+          .filter((grant) => {
+            const q = grantSearch.trim().toLowerCase();
+            if (!q) return true;
+            return [grant.label, grant.note, grant.accountLabel, grant.key]
+              .join(" ")
+              .toLowerCase()
+              .includes(q);
+          })
+          .map((grant) => {
           const status = grantStatus(grant, now);
           const daysLeft = Math.ceil(
             (grant.expiresAt - now) / (24 * 3600 * 1000),
@@ -411,10 +461,86 @@ export function SubAdmin() {
                 <span className={`sa-badge ${status.cls}`}>{status.text}</span>
               </div>
               <p className="sa-sub" style={{ marginTop: 7 }}>
-                账号 {grant.accountLabel} · {formatDate(grant.createdAt)} 生成 ·{" "}
-                {formatDate(grant.expiresAt)} 到期
-                {daysLeft > 0 ? `（还剩 ${daysLeft} 天）` : ""}
+                账号 {grant.accountLabel} · {formatDate(grant.createdAt)} 生成
               </p>
+              <p
+                style={{
+                  margin: "9px 0 0",
+                  fontSize: 15,
+                  fontWeight: 700,
+                  color: daysLeft <= 0 ? "#b91c1c" : daysLeft <= 7 ? "#b45309" : "#171a21",
+                }}
+              >
+                到期时间：{formatDateTime(grant.expiresAt)}
+                {daysLeft > 0 ? `（还剩 ${daysLeft} 天）` : "（已到期）"}
+              </p>
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit,minmax(170px,1fr))",
+                  gap: 8,
+                  marginTop: 12,
+                  alignItems: "end",
+                }}
+              >
+                <div>
+                  <label className="sa-label" style={{ marginTop: 0 }}>
+                    备注名
+                  </label>
+                  <input
+                    className="sa-input"
+                    value={grantDrafts[grant.key]?.label ?? grant.label}
+                    placeholder="给这个用户起个名"
+                    onChange={(event) =>
+                      setGrantDrafts({
+                        ...grantDrafts,
+                        [grant.key]: {
+                          label: event.target.value,
+                          note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="sa-label" style={{ marginTop: 0 }}>
+                    备注
+                  </label>
+                  <input
+                    className="sa-input"
+                    value={grantDrafts[grant.key]?.note ?? grant.note ?? ""}
+                    placeholder="如：微信 xxx / 已付费 / 到期提醒"
+                    onChange={(event) =>
+                      setGrantDrafts({
+                        ...grantDrafts,
+                        [grant.key]: {
+                          label: grantDrafts[grant.key]?.label ?? grant.label,
+                          note: event.target.value,
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="sa-ghost"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await post({
+                        action: "update-grant-note",
+                        key: grant.key,
+                        label: grantDrafts[grant.key]?.label ?? grant.label,
+                        note: grantDrafts[grant.key]?.note ?? grant.note ?? "",
+                      });
+                      setNotice("备注已保存。");
+                      await load(token);
+                    })
+                  }
+                >
+                  保存备注
+                </button>
+              </div>
               <div className="sa-row" style={{ marginTop: 9 }}>
                 <button
                   type="button"

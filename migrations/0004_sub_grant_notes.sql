@@ -1,0 +1,1 @@
+ALTER TABLE sub_grants ADD COLUMN note TEXT NOT NULL DEFAULT '';

@@ -89,6 +89,7 @@ export async function POST(req: Request) {
     await createSubGrant({
       key,
       label,
+      note: String(body.note ?? "").trim().slice(0, 500),
       accountKey: account.key,
       months: useCustom ? 0 : months,
       expiresAt,
@@ -98,12 +99,24 @@ export async function POST(req: Request) {
       grant: {
         key,
         label,
+        note: String(body.note ?? "").trim().slice(0, 500),
         accountKey: account.key,
         accountLabel: account.label,
         months: useCustom ? 0 : months,
         expiresAt,
       },
     });
+  }
+
+  if (action === "update-grant-note") {
+    const key = String(body.key ?? "");
+    const grant = await getSubGrant(key);
+    if (!grant) return json({ error: "链接不存在" }, 404);
+    await updateSubGrant(key, {
+      label: String(body.label ?? grant.label).trim().slice(0, 100),
+      note: String(body.note ?? "").trim().slice(0, 500),
+    });
+    return json({ ok: true, key });
   }
 
   if (action === "extend-grant") {

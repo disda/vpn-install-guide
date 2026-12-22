@@ -22,6 +22,7 @@ export type SubLink = {
 export type SubGrant = {
   key: string;
   label: string;
+  note: string;
   accountKey: string;
   accountLabel: string;
   months: number;
@@ -141,7 +142,7 @@ export async function refreshTraffic(force = false): Promise<void> {
   );
 }
 
-const GRANT_COLUMNS = `g.key, g.label, g.account_key AS accountKey,
+const GRANT_COLUMNS = `g.key, g.label, g.note, g.account_key AS accountKey,
   COALESCE(l.label, g.account_key) AS accountLabel, g.months,
   g.expires_at AS expiresAt, g.disabled,
   g.created_at AS createdAt, g.updated_at AS updatedAt`;
@@ -172,6 +173,7 @@ export async function listSubGrants(): Promise<SubGrant[]> {
 export async function createSubGrant(grant: {
   key: string;
   label: string;
+  note?: string;
   accountKey: string;
   months: number;
   expiresAt: number;
@@ -180,12 +182,13 @@ export async function createSubGrant(grant: {
   const now = Date.now();
   await db
     .prepare(
-      `INSERT INTO sub_grants (key, label, account_key, months, expires_at, disabled, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, 0, ?, ?)`,
+      `INSERT INTO sub_grants (key, label, note, account_key, months, expires_at, disabled, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)`,
     )
     .bind(
       grant.key,
       grant.label,
+      grant.note ?? "",
       grant.accountKey,
       grant.months,
       grant.expiresAt,
@@ -197,20 +200,29 @@ export async function createSubGrant(grant: {
 
 export async function updateSubGrant(
   key: string,
-  patch: { expiresAt?: number; months?: number; disabled?: boolean },
+  patch: {
+    expiresAt?: number;
+    months?: number;
+    disabled?: boolean;
+    label?: string;
+    note?: string;
+  },
 ): Promise<void> {
   const db = await subDb();
   const grant = await getSubGrant(key);
   if (!grant) return;
   await db
     .prepare(
-      `UPDATE sub_grants SET expires_at = ?, months = ?, disabled = ?, updated_at = ?
+      `UPDATE sub_grants SET expires_at = ?, months = ?, disabled = ?,
+       label = ?, note = ?, updated_at = ?
        WHERE key = ?`,
     )
     .bind(
       patch.expiresAt ?? grant.expiresAt,
       patch.months ?? grant.months,
       patch.disabled === undefined ? grant.disabled : patch.disabled ? 1 : 0,
+      patch.label ?? grant.label,
+      patch.note ?? grant.note,
       Date.now(),
       key,
     )
