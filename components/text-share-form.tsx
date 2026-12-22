@@ -8,8 +8,17 @@ import {
   validateText,
   type TextFormat,
 } from "@/lib/text-shares";
+import {
+  extractSharedEmail,
+  sharePathWithEmail,
+} from "@/lib/text-share-insights";
 
-type ShareResult = { url: string; path: string; expiresAt: number };
+type ShareResult = {
+  url: string;
+  path: string;
+  expiresAt: number;
+  email: string | null;
+};
 
 export function TextShareForm() {
   const [text, setText] = useState("");
@@ -64,8 +73,15 @@ export function TextShareForm() {
         setError(data.error ?? "暂时无法保存，请稍后重试。");
         return;
       }
-      const url = new URL(data.path, window.location.origin).href;
-      setResult({ url, path: data.path, expiresAt: data.expiresAt });
+      // 识别出邮箱时带在链接末尾（#邮箱），方便之后在聊天记录里搜邮箱定位。
+      const path = sharePathWithEmail(data.path, text);
+      const url = new URL(path, window.location.origin).href;
+      setResult({
+        url,
+        path,
+        expiresAt: data.expiresAt,
+        email: extractSharedEmail(text),
+      });
       setCopyStatus("正在复制链接…");
       dialog.current?.showModal();
       await copyLink(url);
@@ -194,7 +210,12 @@ export function TextShareForm() {
           <Check size={22} />
         </div>
         <h2 id="share-dialog-title">分享链接已生成</h2>
-        <p>把下面的链接发给对方，就能查看完整文本。</p>
+        <p>
+          把下面的链接发给对方，就能查看完整文本。
+          {result?.email
+            ? `已识别邮箱 ${result.email}，带在链接末尾，方便在聊天里搜邮箱定位。`
+            : ""}
+        </p>
         <label htmlFor="share-link">分享链接</label>
         <input
           ref={linkInput}
