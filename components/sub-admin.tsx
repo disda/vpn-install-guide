@@ -43,6 +43,10 @@ const CSS = `
 .sa-stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:10px 16px;min-width:118px}
 .sa-stat b{display:block;font-size:22px;line-height:1.15}
 .sa-stat span{font-size:12px;opacity:.9}
+.sa-tabs{display:flex;gap:8px;margin-top:20px;background:#fff;border:1px solid #e6e8f0;border-radius:14px;padding:6px;box-shadow:0 4px 18px rgba(23,26,33,.05);position:sticky;top:12px;z-index:5}
+.sa-tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:11px 8px;font-size:15px;font-weight:600;color:#5b6472;cursor:pointer}
+.sa-tabs button.on{background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff}
+.sa-tabs .sa-count{font-size:12px;opacity:.85;margin-left:5px}
 .sa-card{background:#fff;border:1px solid #e6e8f0;border-radius:18px;padding:22px;margin-top:20px;box-shadow:0 4px 18px rgba(23,26,33,.05)}
 .sa-card h2{margin:0 0 6px;font-size:18px}
 .sa-sub{margin:0;font-size:13px;color:#6b7280;line-height:1.7}
@@ -126,6 +130,7 @@ export function SubAdmin() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(0);
+  const [tab, setTab] = useState<"generate" | "grants" | "pool">("generate");
   const [drafts, setDrafts] = useState<Record<string, SubLink>>({});
   const [grantLabel, setGrantLabel] = useState("");
   const [grantNote, setGrantNote] = useState("");
@@ -287,6 +292,31 @@ export function SubAdmin() {
       {error && <div className="sa-error">{error}</div>}
       {notice && <div className="sa-notice">{notice}</div>}
 
+      <nav className="sa-tabs">
+        <button
+          type="button"
+          className={tab === "generate" ? "on" : ""}
+          onClick={() => setTab("generate")}
+        >
+          生成链接
+        </button>
+        <button
+          type="button"
+          className={tab === "grants" ? "on" : ""}
+          onClick={() => setTab("grants")}
+        >
+          用户链接<span className="sa-count">{grants.length}</span>
+        </button>
+        <button
+          type="button"
+          className={tab === "pool" ? "on" : ""}
+          onClick={() => setTab("pool")}
+        >
+          账号池<span className="sa-count">{links.length}</span>
+        </button>
+      </nav>
+
+      {tab === "generate" && (
       <section className="sa-card">
         <h2>生成用户链接</h2>
         <p className="sa-sub">
@@ -422,7 +452,9 @@ export function SubAdmin() {
           </div>
         )}
       </section>
+      )}
 
+      {tab === "grants" && (
       <section className="sa-card">
         <h2>用户链接</h2>
         <p className="sa-sub">
@@ -623,7 +655,9 @@ export function SubAdmin() {
           );
         })}
       </section>
+      )}
 
+      {tab === "pool" && (
       <section className="sa-card">
         <div className="sa-row" style={{ justifyContent: "space-between" }}>
           <h2 style={{ margin: 0 }}>账号池</h2>
@@ -821,6 +855,7 @@ export function SubAdmin() {
           </button>
         </details>
       </section>
+      )}
     </div>
   );
 }
