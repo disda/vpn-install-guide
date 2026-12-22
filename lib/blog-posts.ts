@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "dongzhi-ai",
+    title: "最热闹的冬至：AI 圈一夜两发，最强的还不给你用",
+    date: "2026-12-22",
+    excerpt:
+      "冬至夜 OpenAI 发 GPT-Ada、凌晨 Anthropic 发 Claude 5.6。Ada 自己设计芯片却只给伙伴，Claude 同价升级免费能用，国产 Kimi 也没闲着。一夜看懂格局。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "chatgpt-dot",
     title: "ChatGPT dot 教程：会主动干活的 AI 助理，Plus 已能用",
     date: "2026-12-20",
