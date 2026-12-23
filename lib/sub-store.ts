@@ -14,6 +14,8 @@ export type SubLink = {
   trafficDownload: number | null;
   trafficExpire: number | null;
   trafficCheckedAt: number | null;
+  trafficPrevDownload: number | null;
+  trafficPrevCheckedAt: number | null;
   activeGrants: number;
   createdAt: number;
   updatedAt: number;
@@ -52,6 +54,8 @@ const LINK_COLUMNS = `l.key, l.label, l.mihomo_url AS mihomoUrl,
   l.shadowrocket_url AS shadowrocketUrl,
   l.traffic_total AS trafficTotal, l.traffic_download AS trafficDownload,
   l.traffic_expire AS trafficExpire, l.traffic_checked_at AS trafficCheckedAt,
+  l.traffic_prev_download AS trafficPrevDownload,
+  l.traffic_prev_checked_at AS trafficPrevCheckedAt,
   l.created_at AS createdAt, l.updated_at AS updatedAt,
   (SELECT COUNT(*) FROM sub_grants g
     WHERE g.account_key = l.key AND g.disabled = 0 AND g.expires_at > ?) AS activeGrants`;
@@ -128,12 +132,30 @@ export async function refreshTraffic(force = false): Promise<void> {
         );
         await res.body?.cancel().catch(() => undefined);
         if (!info) return;
+        // 历史快照至少隔 6 小时才滚动，日均消耗才不被频繁刷新冲没。
+        const rollPrev =
+          link.trafficCheckedAt !== null &&
+          link.trafficDownload !== null &&
+          Date.now() - link.trafficCheckedAt >= 6 * 3600 * 1000;
         await db
           .prepare(
             `UPDATE sub_links SET traffic_total = ?, traffic_download = ?,
-             traffic_expire = ?, traffic_checked_at = ? WHERE key = ?`,
+             traffic_expire = ?, traffic_checked_at = ?,
+             traffic_prev_download = CASE WHEN ? THEN ? ELSE traffic_prev_download END,
+             traffic_prev_checked_at = CASE WHEN ? THEN ? ELSE traffic_prev_checked_at END
+             WHERE key = ?`,
           )
-          .bind(info.total, info.download, info.expire, Date.now(), link.key)
+          .bind(
+            info.total,
+            info.download,
+            info.expire,
+            Date.now(),
+            rollPrev ? 1 : 0,
+            link.trafficDownload,
+            rollPrev ? 1 : 0,
+            link.trafficCheckedAt,
+            link.key,
+          )
           .run();
       } catch {
         // 上游暂时抓不到就保留旧数据。

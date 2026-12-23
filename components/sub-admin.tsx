@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  accountLoadScore,
+  dailyUsageBytes,
   isPermanentGrant,
   pickAccount,
   remainingTraffic,
@@ -15,6 +17,9 @@ type SubLink = {
   trafficTotal: number | null;
   trafficDownload: number | null;
   trafficExpire: number | null;
+  trafficCheckedAt: number | null;
+  trafficPrevDownload: number | null;
+  trafficPrevCheckedAt: number | null;
   activeGrants: number;
 };
 
@@ -294,7 +299,7 @@ export function SubAdmin() {
       <header className="sa-hero">
         <h1>订阅后台</h1>
         <p>
-          给用户生成带有效期的随机链接，系统按账号剩余流量和已分配连接数自动挑账号；
+          给用户生成带有效期的随机链接，系统按账号负载权重（已用流量、连接数、近期消耗速度）自动挑账号；
           到期自动拦截，延期不用换链接。
         </p>
         <div className="sa-stats">
@@ -345,7 +350,7 @@ export function SubAdmin() {
         <h2>生成用户链接</h2>
         <p className="sa-sub">
           填备注名、选有效期，点生成。账号自动挑选：剩余流量不足 10%
-          的先排除，再选已分配连接数最少、剩余流量最多的。
+          的先排除，再选负载权重最低的（已用流量比例 + 连接数×4% + 日均消耗折算）。
         </p>
         <label className="sa-label">用户备注名</label>
         <input
@@ -428,7 +433,11 @@ export function SubAdmin() {
             </span>
             <span style={{ color: "#6b7280" }}>
               剩余 {formatGb(remainingTraffic(link))} · 已分配{" "}
-              {link.activeGrants} 条
+              {link.activeGrants} 条 · 权重{" "}
+              {Math.round(accountLoadScore(link) * 100)}%
+              {dailyUsageBytes(link)
+                ? ` · 日均 ${formatGb(dailyUsageBytes(link))}`
+                : ""}
             </span>
           </div>
         ))}
@@ -852,7 +861,11 @@ export function SubAdmin() {
               <div className="sa-row" style={{ justifyContent: "space-between" }}>
                 <b>{link.label || link.key}</b>
                 <span style={{ fontSize: 13, color: "#6b7280" }}>
-                  已分配 {link.activeGrants} 条有效链接
+                  已分配 {link.activeGrants} 条有效链接 · 负载权重{" "}
+                  {Math.round(accountLoadScore(link) * 100)}%（越低越优先）
+                  {dailyUsageBytes(link)
+                    ? ` · 日均消耗 ${formatGb(dailyUsageBytes(link))}`
+                    : ""}
                 </span>
               </div>
               <p className="sa-sub" style={{ marginTop: 7 }}>

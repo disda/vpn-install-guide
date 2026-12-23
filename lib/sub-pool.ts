@@ -1,13 +1,47 @@
 // 用户链接的账号挑选与有效期计算（纯函数，可测）。
 // 挑选规则：先排除剩余流量不足 10% 的账号（全都不足时不排除），
-// 再按已分配的有效用户链接数最少、剩余流量最多排序，选中第一个。
+// 再按负载权重从低到高排序，选中第一个。权重 = 已用流量比例
+// + 有效链接数 × 4% + 近期日均消耗折算（每 10GB/天 +10%，封顶 50%）。
+// 只看链接条数会把新用户继续塞给跑得最快的账号，所以流量实际用量占大头。
 
 export type PoolAccount = {
   key: string;
   trafficTotal: number | null;
   trafficDownload: number | null;
+  trafficCheckedAt?: number | null;
+  trafficPrevDownload?: number | null;
+  trafficPrevCheckedAt?: number | null;
   activeGrants: number;
 };
+
+/** 近期日均消耗（字节/天）；没有足够间隔的历史快照时为 null。 */
+export function dailyUsageBytes(account: PoolAccount): number | null {
+  const { trafficDownload, trafficCheckedAt, trafficPrevDownload, trafficPrevCheckedAt } =
+    account;
+  if (
+    trafficDownload === null ||
+    !trafficCheckedAt ||
+    trafficPrevDownload === null ||
+    trafficPrevDownload === undefined ||
+    !trafficPrevCheckedAt
+  )
+    return null;
+  const days = (trafficCheckedAt - trafficPrevCheckedAt) / 86400000;
+  const delta = trafficDownload - trafficPrevDownload;
+  if (days < 0.25 || delta < 0) return null; // 间隔太短或上游重置过流量
+  return delta / days;
+}
+
+/** 负载权重，越低越优先。流量未知按已用 50% 中性计。 */
+export function accountLoadScore(account: PoolAccount): number {
+  const usedRatio =
+    account.trafficTotal && account.trafficDownload !== null
+      ? Math.min(1, account.trafficDownload / account.trafficTotal)
+      : 0.5;
+  const dailyGb = (dailyUsageBytes(account) ?? 0) / 1024 ** 3;
+  const velocity = Math.min(0.5, dailyGb / 100);
+  return usedRatio + account.activeGrants * 0.04 + velocity;
+}
 
 export function remainingTraffic(account: PoolAccount): number | null {
   if (account.trafficTotal === null || account.trafficDownload === null)
@@ -28,8 +62,8 @@ export function pickAccount<T extends PoolAccount>(accounts: T[]): T | null {
   });
   const pool = withTraffic.length > 0 ? withTraffic : accounts;
   return [...pool].sort((a, b) => {
-    if (a.activeGrants !== b.activeGrants)
-      return a.activeGrants - b.activeGrants;
+    const diff = accountLoadScore(a) - accountLoadScore(b);
+    if (Math.abs(diff) > 1e-9) return diff;
     return (remainingTraffic(b) ?? -1) - (remainingTraffic(a) ?? -1);
   })[0];
 }

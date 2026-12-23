@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  accountLoadScore,
   addMonths,
+  dailyUsageBytes,
   isValidGrantMonths,
   parseSubscriptionUserinfo,
   pickAccount,
@@ -23,19 +25,52 @@ function account(
   };
 }
 
-test("挑账号：连接数最少优先，其次剩余流量最多", () => {
+test("挑账号：负载权重最低优先（已用比例 + 连接数）", () => {
   const pool = [account("gmail", 0.3, 0), account("qq", 70, 0), account("163", 0, 0)];
   assert.equal(pickAccount(pool)?.key, "163");
   pool[2].activeGrants = 1;
   assert.equal(pickAccount(pool)?.key, "gmail");
   pool[0].activeGrants = 1;
-  assert.equal(pickAccount(pool)?.key, "qq");
+  // qq 已用 14%，权重高于各挂 1 条的 gmail/163，不再因为条数少被选中
+  assert.equal(pickAccount(pool)?.key, "163");
+});
+
+test("挑账号：条数相同、用得多的靠后（qq 120GB 场景）", () => {
+  const pool = [
+    account("gmail", 8.6, 4),
+    account("qq", 120, 4),
+    account("163", 10.3, 4),
+  ];
+  assert.equal(pickAccount(pool)?.key, "gmail");
+  assert.ok(accountLoadScore(pool[1]) > accountLoadScore(pool[0]) + 0.2);
+});
+
+test("日均消耗进权重：跑得快的账号靠后", () => {
+  const now = Date.now();
+  const fast = {
+    ...account("fast", 20, 0),
+    trafficCheckedAt: now,
+    trafficPrevDownload: 0,
+    trafficPrevCheckedAt: now - 2 * 86400000,
+  };
+  const slow = account("slow", 20, 0);
+  assert.equal(dailyUsageBytes(fast), 10 * GB);
+  assert.equal(pickAccount([fast, slow])?.key, "slow");
+  // 间隔太短或流量重置时不算速度
+  assert.equal(
+    dailyUsageBytes({ ...fast, trafficPrevCheckedAt: now - 3600000 }),
+    null,
+  );
+  assert.equal(
+    dailyUsageBytes({ ...fast, trafficPrevDownload: 30 * GB }),
+    null,
+  );
 });
 
 test("挑账号：剩余流量不足 10% 的先排除", () => {
   const pool = [account("almost-full", 470, 0), account("busy", 10, 5)];
   assert.equal(pickAccount(pool)?.key, "busy");
-  // 全部不足时不排除，仍按连接数挑
+  // 全部不足时不排除，仍按权重挑
   const allLow = [account("a", 470, 2), account("b", 480, 1)];
   assert.equal(pickAccount(allLow)?.key, "b");
   assert.equal(pickAccount([]), null);
