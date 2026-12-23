@@ -12,11 +12,11 @@ export const metadata: Metadata = {
     url: "/blog/chatgpt-year-review",
     siteName: "连接指南",
     locale: "zh_CN",
-    images: ["/blog/chatgpt/desktop-home.jpg"],
+    images: ["/blog/year-review/cover.jpg"],
   },
   twitter: {
     card: "summary_large_image",
-    images: ["/blog/chatgpt/desktop-home.jpg"],
+    images: ["/blog/year-review/cover.jpg"],
   },
 };
 
@@ -84,6 +84,26 @@ const blocks: Block[] = [
     "text": "目前还在灰度，官方账号还没发公告，消息主要来自已经刷到的用户实测。资格、地区、套餐门槛没有确切说明，有人反馈没开记忆就生成不了——这也合理，它靠的就是你的聊天记忆。"
   },
   {
+    "t": "img",
+    "src": "/blog/year-review/stats.jpg",
+    "alt": "Your 2025 chat stats 统计卡",
+    "caption": "真实用户晒的统计卡：一年 4.987 万条消息，排进全球前 1%（图 @ChiaraCervetta）",
+    "phone": true
+  },
+  {
+    "t": "img",
+    "src": "/blog/year-review/award.jpg",
+    "alt": "年度奖项卡",
+    "caption": "年度奖项卡：The Algorithmic Social Butterfly（图 @ChiaraCervetta）",
+    "phone": true
+  },
+  {
+    "t": "video",
+    "src": "/blog/year-review/recap.mp4",
+    "poster": "/blog/year-review/stats.jpg",
+    "caption": "真实用户录屏：51 秒翻完整个年度回顾（视频 @ChiaraCervetta）"
+  },
+  {
     "t": "h2",
     "text": "二、怎么打开（3 步）"
   },
@@ -130,6 +150,13 @@ const blocks: Block[] = [
   {
     "t": "p",
     "text": "可以附上自己的一张照片，让它把人像融进卡片。提醒一句：它只能看到记忆和聊天记录里留下的部分，总结是「它眼中的你」，不是完整档案，图个乐就好。"
+  },
+  {
+    "t": "img",
+    "src": "/blog/year-review/chinese.jpg",
+    "alt": "中文用户生成的年度贴纸图",
+    "caption": "中文用户让 ChatGPT 生成的年度贴纸图：吃喝玩乐、数字牛马（图 @fang883688）",
+    "phone": true
   },
   {
     "t": "h2",
@@ -254,7 +281,7 @@ OpenAI 灰度上线 Your Year with ChatGPT，像 Spotify Wrapped 一样回顾你
       <figure>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/blog/chatgpt/desktop-home.jpg"
+          src="/blog/year-review/cover.jpg"
           alt="dot 主动提醒演示"
         />
         <figcaption>dot 主动提醒（图源网友 @EvanCloudRiver）</figcaption>
