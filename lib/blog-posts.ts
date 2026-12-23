@@ -10,6 +10,15 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
   {
+    slug: "chatgpt-year-review",
+    title: "ChatGPT 也出年终总结了：让它回顾你这一年，还能写封信",
+    date: "2026-12-23",
+    excerpt:
+      "OpenAI 灰度上线 Your Year with ChatGPT，像 Spotify Wrapped 一样回顾你一年的聊天。官方入口怎么触发、没入口怎么办，再加年终信和总结卡片两个玩法，复制就能用。",
+    sourceLabel: "本站原创",
+    sourceUrl: "",
+  },
+  {
     slug: "dongzhi-ai",
     title: "最热闹的冬至：AI 圈一夜两发，最强的还不给你用",
     date: "2026-12-22",
